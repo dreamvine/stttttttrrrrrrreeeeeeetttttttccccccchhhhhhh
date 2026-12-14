@@ -366,6 +366,7 @@ struct StretchEngine::Impl
     int dryWrite = 0;
     int dryCount = 0;
     std::uint32_t rng = kSeed;
+    std::uint32_t cloudRng = kSeed ^ 0x85ebca6bu;
     std::uint32_t modRng = kSeed ^ 0x9e3779b9u;
     float modPhase = 0.0f;
     float peakPhase = 0.0f;
@@ -447,6 +448,7 @@ struct StretchEngine::Impl
         dryCount = 0;
         untilHop = hop;
         rng = kSeed;
+        cloudRng = kSeed ^ 0x85ebca6bu;
         modRng = kSeed ^ 0x9e3779b9u;
         modPhase = 0.0f;
         peakPhase = 0.0f;
@@ -586,7 +588,8 @@ struct StretchEngine::Impl
         blendModule (m, bins, moduleBlend[3]);
 
         snapshot();
-        applyGranularCloud (m, bins, p.cloudMix, cloudHist[ch].data(), kCloudFrames, cloudWrite, &rng);
+        // Cloud has its own generator so a bypassed cloud cannot change synthesis phases.
+        applyGranularCloud (m, bins, p.cloudMix, cloudHist[ch].data(), kCloudFrames, cloudWrite, &cloudRng);
         blendModule (m, bins, moduleBlend[4]);
 
         float* slot = cloudHist[ch].data() + cloudWrite * kMaxBins;
