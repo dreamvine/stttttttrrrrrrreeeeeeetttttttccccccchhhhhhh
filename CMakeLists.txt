@@ -93,3 +93,34 @@ target_compile_features(StretchItSmoke PRIVATE cxx_std_20)
 if(APPLE)
     target_link_libraries(StretchItSmoke PRIVATE "-framework Accelerate")
 endif()
+
+option(STRETCHIT_BUILD_DSP_TESTS "Build Stretch It DSP tests" ON)
+if(STRETCHIT_BUILD_DSP_TESTS)
+    add_executable(StretchItModuleTests
+        tests/module_tests.cpp
+        Source/StretchEngine.cpp
+    )
+    target_include_directories(StretchItModuleTests PRIVATE Source tests)
+    target_compile_features(StretchItModuleTests PRIVATE cxx_std_20)
+    if(APPLE)
+        target_link_libraries(StretchItModuleTests PRIVATE "-framework Accelerate")
+    else()
+        target_include_directories(StretchItModuleTests PRIVATE tests/linux-accelerate)
+    endif()
+
+    if(APPLE)
+        add_executable(StretchItEngineTests
+            tests/engine_tests.cpp
+            Source/StretchEngine.cpp
+        )
+        target_include_directories(StretchItEngineTests PRIVATE Source tests)
+        target_compile_features(StretchItEngineTests PRIVATE cxx_std_20)
+        target_link_libraries(StretchItEngineTests PRIVATE "-framework Accelerate")
+    endif()
+
+    enable_testing()
+    add_test(NAME StretchItModuleTests COMMAND StretchItModuleTests)
+    if(APPLE)
+        add_test(NAME StretchItEngineTests COMMAND StretchItEngineTests)
+    endif()
+endif()
