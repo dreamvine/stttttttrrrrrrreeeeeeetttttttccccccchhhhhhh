@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "UI/ContractIds.h"
+#include "UI/FactoryPresets.h"
 
 #include <cmath>
 
@@ -250,6 +252,46 @@ void StretchItProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer,
 juce::AudioProcessorParameter* StretchItProcessor::getBypassParameter() const
 {
     return state.getParameter ("bypass");
+}
+
+int StretchItProcessor::getNumPrograms()
+{
+    return 1 + stretchit::factoryPresetCount();
+}
+
+int StretchItProcessor::getCurrentProgram()
+{
+    return currentProgram;
+}
+
+void StretchItProcessor::setCurrentProgram (int index)
+{
+    if (index < 0 || index >= getNumPrograms())
+        return;
+
+    currentProgram = index;
+    if (index == 0)
+    {
+        for (int i = 0; i < stretchit::ids::allParameterIdCount; ++i)
+        {
+            if (auto* parameter = state.getParameter (stretchit::ids::allParameterIds[i]))
+                parameter->setValueNotifyingHost (parameter->getDefaultValue());
+        }
+        if (auto* bypass = state.getParameter (stretchit::ids::bypass))
+            bypass->setValueNotifyingHost (bypass->getDefaultValue());
+        return;
+    }
+
+    stretchit::applyFactoryPreset (state, index - 1);
+}
+
+const juce::String StretchItProcessor::getProgramName (int index)
+{
+    if (index == 0)
+        return "Default";
+    if (index > 0 && index <= stretchit::factoryPresetCount())
+        return stretchit::factoryPresetName (index - 1);
+    return {};
 }
 
 juce::AudioProcessorEditor* StretchItProcessor::createEditor()

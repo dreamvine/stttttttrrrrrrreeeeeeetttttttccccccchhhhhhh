@@ -1,15 +1,20 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include <juce_audio_processors/juce_audio_processors.h>
+#include "UI/PluginEditor.h"
+#include "UI/SpectrumFeed.h"
 
-// Temporary generic editor so the Audio Unit has a view until the UI worker lands.
-class StretchItEditor final : public juce::AudioProcessorEditor
+// Processor view. The utilitarian editor lives in Source/UI and binds only to contract IDs.
+class StretchItEditor final : public stretchit::StretchItEditor, private stretchit::SpectrumFeed
 {
 public:
     explicit StretchItEditor (StretchItProcessor& processor);
-    void resized() override;
 
 private:
-    juce::GenericAudioProcessorEditor generic;
+    void copySpectrum (float* dest, int count) const noexcept override;
+    void copyPeakHz (float* dest, int count) const noexcept override;
+    int windowSize() const noexcept override;
+    double sampleRate() const noexcept override;
+
+    StretchItProcessor& owner;
 };

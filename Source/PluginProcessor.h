@@ -27,10 +27,10 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram (int) override {}
-    const juce::String getProgramName (int) override { return {}; }
+    int getNumPrograms() override;
+    int getCurrentProgram() override;
+    void setCurrentProgram (int index) override;
+    const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
 
     bool hasEditor() const override { return true; }
@@ -52,6 +52,7 @@ private:
 
     stretchit::StretchEngine dsp;
     std::atomic<int> publishedWindow { stretchit::StretchEngine::kDefaultWindow };
+    int currentProgram = 0;
     int preparedChannels = 2;
     double preparedRate = 48000.0;
 
