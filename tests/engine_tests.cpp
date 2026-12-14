@@ -136,8 +136,12 @@ void testBypassParity() {
     prepareEngine(baseline, kRate, 2, kWindow, 256);
     prepareEngine(bypassed, kRate, 2, kWindow, 256);
 
-    const Rendered a = render(baseline, inL, inR, 2, baselineParams(), false, 256);
-    const Rendered b = render(bypassed, inL, inR, 2, extremeBypassedModules(), false, 256);
+    EngineParams matched = baselineParams();
+    matched.windowSize = kWindow;
+    EngineParams matchedBypassed = extremeBypassedModules();
+    matchedBypassed.windowSize = kWindow;
+    const Rendered a = render(baseline, inL, inR, 2, matched, false, 256);
+    const Rendered b = render(bypassed, inL, inR, 2, matchedBypassed, false, 256);
     CHECK(stretchit_test::allFinite(a.left.data(), kFrames));
     CHECK(stretchit_test::allFinite(b.left.data(), kFrames));
     const int from = kWindow * 2;
@@ -149,7 +153,11 @@ void testBypassParity() {
     std::vector<float> mono(kFrames, 0.0f);
     stretchit_test::fillSine(mono.data(), kFrames, kRate, 220.0, 0.2f);
     std::vector<float> silentR(kFrames, 0.0f);
-    const Rendered delayed = render(dry, mono, silentR, 1, baselineParams(), true, 128);
+    EngineParams dryParams = baselineParams();
+    dryParams.windowSize = kWindow;
+    const Rendered delayed = render(dry, mono, silentR, 1, dryParams, true, 128);
+    CHECK(dry.windowSize() == kWindow);
+    CHECK(dry.latencySamples() == kWindow);
     int mismatches = 0;
     for (int i = kWindow + 2048; i < kFrames; ++i) {
         if (std::fabs(delayed.left[static_cast<std::size_t>(i)] - mono[static_cast<std::size_t>(i - kWindow)]) > 2.0e-3f) {
