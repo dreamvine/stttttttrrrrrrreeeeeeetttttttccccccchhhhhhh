@@ -40,9 +40,11 @@ void styleToggle(juce::ToggleButton& button, const char* componentId)
 
 StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
                                  juce::AudioProcessorValueTreeState& stateToUse,
-                                 const SpectrumFeed& spectrumToUse)
+                                 const SpectrumFeed& spectrumToUse,
+                                 RecordingControls* recordingToUse)
     : AudioProcessorEditor(&processorToUse),
       state(stateToUse),
+      recording(recordingToUse),
       spectrum(spectrumToUse),
       feed(spectrumToUse)
 {
@@ -206,6 +208,27 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
         }
     }
 
+    loadRecording.onClick = [this] { chooseRecording(); };
+    playRecording.onClick = [this]
+    {
+        if (recording == nullptr)
+            return;
+        recording->setRecordingPlaying(!recording->recordingPlaying());
+        refreshRecordingButtons();
+    };
+    liveInput.onClick = [this]
+    {
+        if (recording == nullptr)
+            return;
+        recording->useLiveInput();
+        refreshRecordingButtons();
+    };
+    saveResult.onClick = [this] { chooseSave(); };
+    recordingStatus.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
+    recordingStatus.setFont(lookAndFeel.labelFont(12.0f));
+    recordingStatus.setText(recording != nullptr ? recording->recordingStatus() : "Live input",
+                            juce::dontSendNotification);
+
     textureHeader.setClickingTogglesState(false);
     filterHeader.setClickingTogglesState(false);
     textureHeader.onClick = [this] { setTextureExpanded(!textureExpanded); };
@@ -219,53 +242,61 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     if (missingParameters.isNotEmpty())
         missingBanner.setText("Missing parameters: " + missingParameters, juce::dontSendNotification);
 
-    content.addAndMakeVisible(brand);
-    content.addAndMakeVisible(title);
-    content.addAndMakeVisible(readout);
-    content.addAndMakeVisible(presetBox);
-    content.addAndMakeVisible(bypassButton);
-    content.addAndMakeVisible(peakMarkers);
-    content.addAndMakeVisible(spectrum);
-    content.addAndMakeVisible(stretchName);
-    content.addAndMakeVisible(stretchSlider);
-    content.addAndMakeVisible(freezeButton);
+    addAndMakeVisible(fixedBar);
+    fixedBar.addAndMakeVisible(brand);
+    fixedBar.addAndMakeVisible(title);
+    fixedBar.addAndMakeVisible(readout);
+    fixedBar.addAndMakeVisible(presetBox);
+    fixedBar.addAndMakeVisible(bypassButton);
+    fixedBar.addAndMakeVisible(peakMarkers);
+    fixedBar.addAndMakeVisible(spectrum);
+    fixedBar.addAndMakeVisible(stretchName);
+    fixedBar.addAndMakeVisible(stretchSlider);
+    fixedBar.addAndMakeVisible(freezeButton);
+    fixedBar.addAndMakeVisible(loadRecording);
+    fixedBar.addAndMakeVisible(playRecording);
+    fixedBar.addAndMakeVisible(liveInput);
+    fixedBar.addAndMakeVisible(saveResult);
+    fixedBar.addAndMakeVisible(recordingStatus);
     for (auto& button : windowButtons)
-        content.addAndMakeVisible(button);
-    auto addKnob = [this](Knob& knob)
+        fixedBar.addAndMakeVisible(button);
+    auto addKnob = [](juce::Component& parent, Knob& knob)
     {
-        content.addAndMakeVisible(knob.name);
-        content.addAndMakeVisible(knob.slider);
+        parent.addAndMakeVisible(knob.name);
+        parent.addAndMakeVisible(knob.slider);
     };
-    addKnob(pitch); addKnob(shift); addKnob(tilt); addKnob(harmonics);
-    addKnob(tonal); addKnob(spread); addKnob(mix); addKnob(trim);
+    addKnob(fixedBar, pitch); addKnob(fixedBar, shift); addKnob(fixedBar, tilt); addKnob(fixedBar, harmonics);
+    addKnob(fixedBar, tonal); addKnob(fixedBar, spread); addKnob(fixedBar, mix); addKnob(fixedBar, trim);
     content.addAndMakeVisible(textureHeader);
     content.addAndMakeVisible(feedbackBypass);
     content.addAndMakeVisible(modBypass);
     content.addAndMakeVisible(cloudBypass);
-    addKnob(feedback); addKnob(feedbackHighpass);
+    addKnob(content, feedback); addKnob(content, feedbackHighpass);
     content.addAndMakeVisible(modShape);
-    addKnob(modDepth); addKnob(modRate); addKnob(modLow); addKnob(modHigh);
-    addKnob(cloudMix);
+    addKnob(content, modDepth); addKnob(content, modRate); addKnob(content, modLow); addKnob(content, modHigh);
+    addKnob(content, cloudMix);
     content.addAndMakeVisible(filterHeader);
     content.addAndMakeVisible(gateBypass);
     content.addAndMakeVisible(peaksBypass);
-    addKnob(gateThreshold); addKnob(gateRatio); addKnob(gateAttack); addKnob(gateRelease);
+    addKnob(content, gateThreshold); addKnob(content, gateRatio); addKnob(content, gateAttack); addKnob(content, gateRelease);
     content.addAndMakeVisible(peakCount);
-    addKnob(peaksModRate);
+    addKnob(content, peaksModRate);
     for (int i = 0; i < 3; ++i)
     {
-        addKnob(peakHz[i]); addKnob(peakQ[i]); addKnob(peakGain[i]); addKnob(peakMod[i]);
+        addKnob(content, peakHz[i]); addKnob(content, peakQ[i]); addKnob(content, peakGain[i]); addKnob(content, peakMod[i]);
     }
     if (missingParameters.isNotEmpty())
-        content.addAndMakeVisible(missingBanner);
+        fixedBar.addAndMakeVisible(missingBanner);
 
     viewport.setViewedComponent(&content, false);
     viewport.setScrollBarsShown(true, false);
+    viewport.setScrollOnDragMode(juce::Viewport::ScrollOnDragMode::never);
     addAndMakeVisible(viewport);
 
+    // 760x640 must be inside the limits. Open short enough for a 900-point display.
     setResizable(true, true);
-    setResizeLimits(720, 560, 1600, 1400);
-    setSize(980, 860);
+    setResizeLimits(640, 420, 1800, 1600);
+    setSize(860, 640);
     startTimerHz(20);
 }
 
@@ -384,28 +415,79 @@ void StretchItEditor::setTextureExpanded(bool expanded)
 {
     textureExpanded = expanded;
     resized();
+    if (!textureExpanded && !filterExpanded)
+        fitCollapsedWindow();
 }
 
 void StretchItEditor::setFilterExpanded(bool expanded)
 {
     filterExpanded = expanded;
     resized();
+    if (!textureExpanded && !filterExpanded)
+        fitCollapsedWindow();
 }
 
-int StretchItEditor::preferredContentHeight() const
+int StretchItEditor::sectionContentHeight() const
 {
-    int height = 16 + 36 + 168 + 22 + 56 + 36 + 2 * 92 + 40;
+    int height = 16;
+    height += 36;
     if (textureExpanded)
-        height += 8 + 92 + 92 + 28;
+        height += 8 + 78 + 78;
+    height += 8 + 36;
     if (filterExpanded)
-        height += 8 + 92 + 92 * 3 + 28;
-    return height + 20;
+        height += 8 + 78 + 78 + 78 * 3;
+    return height + 16;
+}
+
+void StretchItEditor::fitCollapsedWindow()
+{
+    const int fitted = fixedHeight + sectionContentHeight();
+    if (fitted < getHeight())
+        setSize(getWidth(), juce::jmax(420, fitted));
+}
+
+juce::String StretchItEditor::loadRecordingForTest(const juce::File& file)
+{
+    if (recording == nullptr)
+        return "Recording controls unavailable";
+    const auto status = recording->loadRecording(file);
+    refreshRecordingButtons();
+    return status;
+}
+
+void StretchItEditor::saveRecordingForTest(const juce::File& file)
+{
+    lastSaveStatus.clear();
+    if (recording == nullptr)
+    {
+        lastSaveStatus = "Recording controls unavailable";
+        return;
+    }
+    recording->saveProcessedRecording(file, [this](juce::String status)
+    {
+        lastSaveStatus = status;
+        recordingStatus.setText(status, juce::dontSendNotification);
+    });
+}
+
+bool StretchItEditor::coreControlsReachable() const
+{
+    return stretchSlider.isShowing() && mix.slider.isShowing() && freezeButton.isShowing()
+        && loadRecording.isShowing()
+        && fixedBar.getLocalBounds().contains(stretchSlider.getBounds())
+        && fixedBar.getLocalBounds().contains(mix.slider.getBounds());
+}
+
+bool StretchItEditor::contentCanScroll() const
+{
+    return content.getHeight() > viewport.getHeight();
 }
 
 void StretchItEditor::timerCallback()
 {
     updateReadout();
     refreshPresetMenu();
+    refreshRecordingButtons();
     setModuleEnabled(ids::feedbackBypass, { &feedback, &feedbackHighpass });
     setModuleEnabled(ids::modBypass, { &modDepth, &modRate, &modLow, &modHigh });
     modShape.setEnabled(state.getRawParameterValue(ids::modBypass) == nullptr
@@ -434,49 +516,123 @@ void StretchItEditor::paint(juce::Graphics& g)
     g.fillAll(StretchLookAndFeel::background);
 }
 
-void StretchItEditor::resized()
+void StretchItEditor::parentSizeChanged()
 {
-    viewport.setBounds(getLocalBounds());
-    const int width = juce::jmax(getWidth(), 720);
-    const int height = juce::jmax(getHeight(), preferredContentHeight());
-    content.setSize(width, height);
+    if (followingParent)
+        return;
 
-    auto area = content.getLocalBounds().reduced(juce::jmax(12, width / 55));
-    auto header = area.removeFromTop(40);
-    auto titles = header.removeFromLeft(juce::jmax(180, width / 4));
+    if (auto* parent = getParentComponent())
+    {
+        const int width = parent->getWidth();
+        const int height = parent->getHeight();
+        if (width >= 320 && height >= 240 && (width != getWidth() || height != getHeight()))
+        {
+            followingParent = true;
+            setBounds(0, 0, width, height);
+            followingParent = false;
+        }
+    }
+}
+
+void StretchItEditor::chooseRecording()
+{
+    chooser = std::make_unique<juce::FileChooser>(
+        "Load recording", juce::File(), "*.wav;*.aiff;*.aif;*.flac;*.mp3;*.ogg;*.m4a;*.caf");
+    chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                         [this](const juce::FileChooser& picked)
+    {
+        const auto file = picked.getResult();
+        if (file == juce::File() || recording == nullptr)
+            return;
+        recordingStatus.setText(recording->loadRecording(file), juce::dontSendNotification);
+        refreshRecordingButtons();
+    });
+}
+
+void StretchItEditor::chooseSave()
+{
+    if (recording == nullptr || !recording->hasRecording())
+    {
+        recordingStatus.setText("Load a recording first", juce::dontSendNotification);
+        return;
+    }
+
+    chooser = std::make_unique<juce::FileChooser>("Save processed result", juce::File(), "*.wav");
+    chooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+                             | juce::FileBrowserComponent::warnAboutOverwriting,
+                         [this](const juce::FileChooser& picked)
+    {
+        auto file = picked.getResult();
+        if (file == juce::File() || recording == nullptr)
+            return;
+        if (!file.hasFileExtension("wav"))
+            file = file.withFileExtension("wav");
+        recording->saveProcessedRecording(file, [this](juce::String status)
+        {
+            recordingStatus.setText(status, juce::dontSendNotification);
+        });
+    });
+}
+
+void StretchItEditor::refreshRecordingButtons()
+{
+    const bool loaded = recording != nullptr && recording->hasRecording();
+    const bool playing = recording != nullptr && recording->recordingPlaying();
+    playRecording.setEnabled(loaded);
+    saveResult.setEnabled(loaded && (recording == nullptr || !recording->recordingStatus().contains("Saving")));
+    playRecording.setButtonText(playing ? "Stop" : "Play");
+    if (recording != nullptr && !chooser)
+        recordingStatus.setText(recording->recordingStatus(), juce::dontSendNotification);
+}
+
+void StretchItEditor::layoutFixedControls(juce::Rectangle<int> area)
+{
+    const int width = area.getWidth();
+    auto header = area.removeFromTop(36);
+    auto titles = header.removeFromLeft(juce::jmax(160, width / 4));
     brand.setBounds(titles.removeFromTop(14));
     title.setBounds(titles);
-    bypassButton.setBounds(header.removeFromRight(84).reduced(0, 6));
+    bypassButton.setBounds(header.removeFromRight(84).reduced(0, 4));
     header.removeFromRight(8);
-    presetBox.setBounds(header.removeFromRight(juce::jmin(220, header.getWidth() / 2)).reduced(0, 6));
+    presetBox.setBounds(header.removeFromRight(juce::jmin(200, juce::jmax(120, header.getWidth() / 2))).reduced(0, 4));
+
+    auto files = area.removeFromTop(30);
+    loadRecording.setBounds(files.removeFromLeft(128).reduced(0, 2));
+    files.removeFromLeft(6);
+    playRecording.setBounds(files.removeFromLeft(64).reduced(0, 2));
+    files.removeFromLeft(6);
+    liveInput.setBounds(files.removeFromLeft(88).reduced(0, 2));
+    files.removeFromLeft(6);
+    saveResult.setBounds(files.removeFromLeft(100).reduced(0, 2));
+    files.removeFromLeft(8);
+    recordingStatus.setBounds(files);
 
     if (missingParameters.isNotEmpty())
         missingBanner.setBounds(area.removeFromTop(18));
 
-    const int spectrumHeight = juce::jlimit(120, 210, height / 5);
+    const int spectrumHeight = juce::jlimit(64, 120, getHeight() / 8);
     spectrum.setBounds(area.removeFromTop(spectrumHeight));
-    auto meta = area.removeFromTop(22);
+    auto meta = area.removeFromTop(20);
     peakMarkers.setBounds(meta.removeFromRight(120));
     readout.setBounds(meta);
 
-    auto stretchRow = area.removeFromTop(48);
+    auto stretchRow = area.removeFromTop(36);
     stretchName.setBounds(stretchRow.removeFromLeft(64));
     stretchSlider.setBounds(stretchRow);
 
-    auto windowRow = area.removeFromTop(34);
-    freezeButton.setBounds(windowRow.removeFromRight(88).reduced(0, 2));
+    auto windowRow = area.removeFromTop(28);
+    freezeButton.setBounds(windowRow.removeFromRight(88).reduced(0, 1));
     windowRow.removeFromRight(8);
-    const int windowWidth = juce::jmax(52, windowRow.getWidth() / 8);
+    const int windowWidth = juce::jmax(48, windowRow.getWidth() / 8);
     for (auto& button : windowButtons)
-    {
-        button.setBounds(windowRow.removeFromLeft(windowWidth).reduced(3, 2));
-    }
+        button.setBounds(windowRow.removeFromLeft(windowWidth).reduced(3, 1));
 
-    area.removeFromTop(8);
-    const int columns = width >= 900 ? 4 : 2;
-    const int knobHeight = 92;
+    area.removeFromTop(4);
+    const int columns = width >= 780 ? 4 : 2;
+    const int rows = 8 / columns;
+    const int knobHeight = juce::jmax(52, area.getHeight() / juce::jmax(1, rows));
     Knob* core[] { &pitch, &shift, &tilt, &harmonics, &tonal, &spread, &mix, &trim };
-    for (int row = 0; row < 2; ++row)
+    for (int row = 0; row < rows; ++row)
     {
         auto rowArea = area.removeFromTop(knobHeight);
         const int cell = rowArea.getWidth() / columns;
@@ -485,11 +641,14 @@ void StretchItEditor::resized()
             const int index = row * columns + col;
             if (index >= 8)
                 break;
-            layoutKnob(*core[index], rowArea.removeFromLeft(cell).reduced(4, 0));
+            layoutKnob(*core[index], rowArea.removeFromLeft(cell).reduced(3, 0));
         }
     }
+}
 
-    area.removeFromTop(8);
+void StretchItEditor::layoutSections(juce::Rectangle<int> area)
+{
+    const int knobHeight = 78;
     auto textureBar = area.removeFromTop(32);
     textureHeader.setButtonText(textureExpanded ? "Texture  –" : "Texture  +");
     textureHeader.setBounds(textureBar.removeFromLeft(110));
@@ -565,7 +724,7 @@ void StretchItEditor::resized()
         layoutKnob(gateRelease, row.reduced(4, 0));
 
         row = area.removeFromTop(knobHeight);
-        peakCount.setBounds(row.removeFromLeft(cell).reduced(8, 28));
+        peakCount.setBounds(row.removeFromLeft(cell).reduced(8, 22));
         layoutKnob(peaksModRate, row.removeFromLeft(cell).reduced(4, 0));
 
         for (int i = 0; i < 3; ++i)
@@ -577,5 +736,26 @@ void StretchItEditor::resized()
             layoutKnob(peakMod[i], row.reduced(4, 0));
         }
     }
+}
+
+void StretchItEditor::resized()
+{
+    auto bounds = getLocalBounds();
+    const int margin = 8;
+    const int columns = getWidth() >= 780 ? 4 : 2;
+    const int coreRows = 8 / columns;
+    juce::ignoreUnused(margin, columns, coreRows);
+    // Keep Texture and Filter in a scroll area that stays usable on a short window.
+    const int scrollStrip = juce::jlimit(140, 220, getHeight() / 3);
+    fixedHeight = juce::jmax(220, getHeight() - scrollStrip);
+
+    fixedBar.setBounds(bounds.removeFromTop(fixedHeight));
+    layoutFixedControls(fixedBar.getLocalBounds().reduced(margin, 4));
+
+    viewport.setBounds(bounds);
+    const int scrollWidth = juce::jmax(200, viewport.getWidth() - viewport.getScrollBarThickness());
+    const int contentHeight = juce::jmax(viewport.getHeight(), sectionContentHeight());
+    content.setSize(scrollWidth, contentHeight);
+    layoutSections(content.getLocalBounds().reduced(margin, 4));
 }
 } // namespace stretchit

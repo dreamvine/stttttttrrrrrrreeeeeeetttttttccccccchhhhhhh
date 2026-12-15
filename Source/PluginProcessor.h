@@ -1,7 +1,9 @@
 #pragma once
 
+#include "RecordingSession.h"
 #include "StretchEngine.h"
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <functional>
 
 class StretchItProcessor final : public juce::AudioProcessor,
                                  private juce::AudioProcessorValueTreeState::Listener
@@ -42,6 +44,14 @@ public:
     juce::AudioProcessorValueTreeState state;
     stretchit::StretchEngine& engine() noexcept { return dsp; }
 
+    juce::String loadRecording (const juce::File& file);
+    void useLiveInput();
+    void setRecordingPlaying (bool shouldPlay);
+    bool recordingPlaying() const noexcept;
+    bool hasRecording() const noexcept;
+    juce::String recordingStatus() const;
+    void saveProcessedRecording (const juce::File& dest, std::function<void (juce::String)> finished);
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout makeLayout();
     void parameterChanged (const juce::String& parameterID, float newValue) override;
@@ -51,6 +61,7 @@ private:
     static int windowFromChoice (float choice) noexcept;
 
     stretchit::StretchEngine dsp;
+    RecordingSession recording;
     std::atomic<int> publishedWindow { stretchit::StretchEngine::kDefaultWindow };
     int currentProgram = 0;
     int preparedChannels = 2;

@@ -61,6 +61,7 @@ target_sources(StretchIt
         Source/UI/SpectrumView.cpp
         Source/UI/StretchLookAndFeel.cpp
         Source/UI/FactoryPresets.cpp
+        Source/RecordingSession.cpp
 )
 
 target_include_directories(StretchIt PRIVATE Source)
@@ -112,6 +113,8 @@ if(NOT APPLE)
             Source/UI/SpectrumView.cpp
             Source/UI/StretchLookAndFeel.cpp
             Source/UI/FactoryPresets.cpp
+            Source/RecordingSession.cpp
+            preview/PreviewEngine.cpp
     )
     target_include_directories(StretchItUiPreview PRIVATE Source)
     target_compile_definitions(StretchItUiPreview
@@ -122,6 +125,7 @@ if(NOT APPLE)
     target_link_libraries(StretchItUiPreview
         PRIVATE
             juce::juce_audio_processors
+            juce::juce_audio_formats
             juce::juce_gui_extra
         PUBLIC
             juce::juce_recommended_config_flags

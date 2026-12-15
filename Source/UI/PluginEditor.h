@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RecordingControls.h"
 #include "SpectrumFeed.h"
 #include "SpectrumView.h"
 #include "StretchLookAndFeel.h"
@@ -15,11 +16,13 @@ class StretchItEditor : public juce::AudioProcessorEditor, private juce::Timer
 public:
     StretchItEditor(juce::AudioProcessor& processor,
                     juce::AudioProcessorValueTreeState& state,
-                    const SpectrumFeed& spectrum);
+                    const SpectrumFeed& spectrum,
+                    RecordingControls* recording);
     ~StretchItEditor() override;
 
     void paint(juce::Graphics& g) override;
     void resized() override;
+    void parentSizeChanged() override;
     bool keyPressed(const juce::KeyPress& key) override;
 
     void setTextureExpanded(bool expanded);
@@ -32,6 +35,10 @@ public:
     // Used by the Linux preview snapshot path.
     void applyPresetForTest(int index);
     void refreshPresetMenu();
+    juce::String loadRecordingForTest(const juce::File& file);
+    void saveRecordingForTest(const juce::File& file);
+    bool coreControlsReachable() const;
+    bool contentCanScroll() const;
 
 private:
     struct Knob
@@ -49,10 +56,17 @@ private:
     void updateReadout();
     void updateWindowButtons();
     void chooseWindow(int index);
-    int preferredContentHeight() const;
+    int sectionContentHeight() const;
+    void fitCollapsedWindow();
+    void layoutFixedControls(juce::Rectangle<int> area);
+    void layoutSections(juce::Rectangle<int> area);
+    void chooseRecording();
+    void chooseSave();
+    void refreshRecordingButtons();
     juce::RangedAudioParameter* parameter(const char* id) const;
 
     juce::AudioProcessorValueTreeState& state;
+    RecordingControls* recording = nullptr;
     StretchLookAndFeel lookAndFeel;
     SpectrumView spectrum;
 
@@ -85,6 +99,14 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modShapeAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> peakCountAttachment;
 
+    juce::TextButton loadRecording { "Load Recording" };
+    juce::TextButton playRecording { "Play" };
+    juce::TextButton liveInput { "Live Input" };
+    juce::TextButton saveResult { "Save Result" };
+    juce::Label recordingStatus;
+    std::unique_ptr<juce::FileChooser> chooser;
+    juce::String lastSaveStatus;
+
     juce::TextButton textureHeader { "Texture" };
     juce::TextButton filterHeader { "Filter" };
     juce::ToggleButton feedbackBypass { "Recirc bypass" };
@@ -102,11 +124,14 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> peaksBypassAttachment;
     std::unique_ptr<juce::ParameterAttachment> hostBypassAttachment;
 
+    juce::Component fixedBar;
     juce::Viewport viewport;
     juce::Component content;
+    int fixedHeight = 280;
 
     bool textureExpanded = true;
     bool filterExpanded = true;
+    bool followingParent = false;
     bool applyingPreset = false;
     int lastPreset = -1;
     juce::String missingParameters;

@@ -1,6 +1,8 @@
+#include "RecordingSession.h"
 #include "UI/ContractIds.h"
 #include "UI/FactoryPresets.h"
 #include "UI/PluginEditor.h"
+#include "UI/RecordingControls.h"
 #include "UI/SpectrumFeed.h"
 
 #include <cmath>
@@ -8,7 +10,7 @@
 
 namespace
 {
-class PreviewProcessor : public juce::AudioProcessor
+class PreviewProcessor : public juce::AudioProcessor, public stretchit::RecordingControls
 {
 public:
     PreviewProcessor()
@@ -60,8 +62,21 @@ public:
 
     juce::AudioProcessorValueTreeState state;
 
+    juce::String loadRecording (const juce::File& file) override { return recording.loadFile (file, 48000.0); }
+    void useLiveInput() override { recording.clear(); }
+    void setRecordingPlaying (bool shouldPlay) override { recording.setPlaying (shouldPlay); }
+    bool recordingPlaying() const override { return recording.isPlaying(); }
+    bool hasRecording() const override { return recording.hasFile(); }
+    juce::String recordingStatus() const override { return recording.status(); }
+    void saveProcessedRecording (const juce::File& dest, std::function<void (juce::String)> finished) override
+    {
+        stretchit::EngineParams params;
+        recording.startSave (dest, 48000.0, params, false, std::move (finished));
+    }
+
 private:
     int program = 0;
+    RecordingSession recording;
 };
 
 class PreviewFeed : public stretchit::SpectrumFeed
@@ -124,7 +139,7 @@ class PreviewWindow : public juce::DocumentWindow
 public:
     PreviewWindow(PreviewProcessor& processor, PreviewFeed& feed)
         : DocumentWindow("Stretch It UI Preview", stretchit::StretchLookAndFeel::background, DocumentWindow::allButtons),
-          editor(processor, processor.state, feed)
+          editor(processor, processor.state, feed, &processor)
     {
         setUsingNativeTitleBar(true);
         setContentNonOwned(&editor, true);
@@ -246,14 +261,40 @@ private:
             {
                 editor.setTextureExpanded(false);
                 editor.setFilterExpanded(false);
-                editor.setSize(760, 620);
+                editor.setSize(760, 640);
             }
             else if (step == stretchit::factoryPresetCount() + 3)
             {
+                if (editor.getWidth() != 760 || editor.getHeight() != 640)
+                    fail("editor did not accept 760x640");
+                if (!editor.coreControlsReachable())
+                    fail("core controls left the visible area at 760x640");
                 snapshot("ui-collapsed-resized.png");
                 editor.setTextureExpanded(true);
                 editor.setFilterExpanded(true);
-                editor.setSize(1200, 980);
+                editor.setSize(760, 640);
+            }
+            else if (step == stretchit::factoryPresetCount() + 4)
+            {
+                if (!editor.contentCanScroll())
+                    fail("expanded sections did not become scrollable at 760x640");
+                snapshot("ui-expanded-short.png");
+                writeTone("/tmp/stretch-it-load.wav");
+            }
+            else if (step == stretchit::factoryPresetCount() + 5)
+            {
+                const auto status = editor.loadRecordingForTest(juce::File("/tmp/stretch-it-load.wav"));
+                if (!status.contains("Loaded"))
+                    fail("load recording failed: " + status);
+                editor.saveRecordingForTest(juce::File("/tmp/stretch-it-saved.wav"));
+            }
+            else if (step == stretchit::factoryPresetCount() + 6)
+            {
+                if (!juce::File("/tmp/stretch-it-saved.wav").existsAsFile())
+                    fail("save result did not write a file");
+                editor.setTextureExpanded(true);
+                editor.setFilterExpanded(true);
+                editor.setSize(1200, 860);
             }
             else
             {
@@ -272,6 +313,28 @@ private:
             }
 
             ++step;
+        }
+
+        static void writeTone (const juce::String& path)
+        {
+            juce::WavAudioFormat wav;
+            juce::File file (path);
+            file.deleteFile();
+            std::unique_ptr<juce::FileOutputStream> stream (file.createOutputStream());
+            if (stream == nullptr)
+                return;
+            std::unique_ptr<juce::AudioFormatWriter> writer (wav.createWriterFor (stream.get(), 48000.0, 2, 16, {}, 0));
+            if (writer == nullptr)
+                return;
+            stream.release();
+            juce::AudioBuffer<float> tone (2, 4800);
+            for (int i = 0; i < tone.getNumSamples(); ++i)
+            {
+                const float sample = 0.2f * std::sin (juce::MathConstants<float>::twoPi * 220.0f * static_cast<float> (i) / 48000.0f);
+                tone.setSample (0, i, sample);
+                tone.setSample (1, i, sample);
+            }
+            writer->writeFromAudioSampleBuffer (tone, 0, tone.getNumSamples());
         }
 
         PreviewApp& app;

@@ -1,9 +1,45 @@
 #include "PluginEditor.h"
 
 StretchItEditor::StretchItEditor (StretchItProcessor& processor)
-    : stretchit::StretchItEditor (processor, processor.state, static_cast<stretchit::SpectrumFeed&> (*this)),
+    : stretchit::StretchItEditor (processor, processor.state, static_cast<stretchit::SpectrumFeed&> (*this),
+                                  static_cast<stretchit::RecordingControls*> (this)),
       owner (processor)
 {
+}
+
+juce::String StretchItEditor::loadRecording (const juce::File& file)
+{
+    return owner.loadRecording (file);
+}
+
+void StretchItEditor::useLiveInput()
+{
+    owner.useLiveInput();
+}
+
+void StretchItEditor::setRecordingPlaying (bool shouldPlay)
+{
+    owner.setRecordingPlaying (shouldPlay);
+}
+
+bool StretchItEditor::recordingPlaying() const
+{
+    return owner.recordingPlaying();
+}
+
+bool StretchItEditor::hasRecording() const
+{
+    return owner.hasRecording();
+}
+
+juce::String StretchItEditor::recordingStatus() const
+{
+    return owner.recordingStatus();
+}
+
+void StretchItEditor::saveProcessedRecording (const juce::File& dest, std::function<void (juce::String)> finished)
+{
+    owner.saveProcessedRecording (dest, std::move (finished));
 }
 
 void StretchItEditor::copySpectrum (float* dest, int count) const noexcept

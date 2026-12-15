@@ -211,9 +211,47 @@ stretchit::EngineParams StretchItProcessor::readParams() const noexcept
     return p;
 }
 
+juce::String StretchItProcessor::loadRecording (const juce::File& file)
+{
+    return recording.loadFile (file, preparedRate);
+}
+
+void StretchItProcessor::useLiveInput()
+{
+    recording.clear();
+}
+
+void StretchItProcessor::setRecordingPlaying (bool shouldPlay)
+{
+    recording.setPlaying (shouldPlay);
+}
+
+bool StretchItProcessor::recordingPlaying() const noexcept
+{
+    return recording.isPlaying();
+}
+
+bool StretchItProcessor::hasRecording() const noexcept
+{
+    return recording.hasFile();
+}
+
+juce::String StretchItProcessor::recordingStatus() const
+{
+    return recording.status();
+}
+
+void StretchItProcessor::saveProcessedRecording (const juce::File& dest, std::function<void (juce::String)> finished)
+{
+    const bool bypassed = raw (state, "bypass") >= 0.5f;
+    recording.startSave (dest, preparedRate, readParams(), bypassed, std::move (finished));
+}
+
 void StretchItProcessor::render (juce::AudioBuffer<float>& buffer, bool bypass) noexcept
 {
     juce::ScopedNoDenormals noDenormals;
+    // Playback replaces live input only while a loaded file is playing.
+    recording.fillIfPlaying (buffer);
     const int frames = buffer.getNumSamples();
     const int channels = juce::jmin (2, buffer.getNumChannels());
     if (frames <= 0 || channels <= 0)
