@@ -38,6 +38,7 @@ RecordingSession::RecordingSession() = default;
 RecordingSession::~RecordingSession()
 {
     playing.store (false);
+    publishClip (nullptr);
     if (saveThread.joinable())
         saveThread.join();
 }
@@ -56,9 +57,26 @@ juce::String RecordingSession::status() const
 
 juce::String RecordingSession::fileName() const
 {
-    if (auto clip = loaded.load())
-        return clip->name;
+    if (owned != nullptr)
+        return owned->name;
     return {};
+}
+
+void RecordingSession::waitForAudioHandoff() noexcept
+{
+    // Callbacks that entered before this sample may still hold the previous pointer.
+    // A callback that enters afterwards observes the pointer already published.
+    const auto entered = audioEnter.load (std::memory_order_seq_cst);
+    while (audioLeave.load (std::memory_order_seq_cst) < entered)
+        std::this_thread::yield();
+}
+
+void RecordingSession::publishClip (std::shared_ptr<const Clip> next)
+{
+    auto previous = std::move (owned);
+    owned = std::move (next);
+    published.store (owned.get(), std::memory_order_seq_cst);
+    waitForAudioHandoff();
 }
 
 juce::String RecordingSession::loadFile (const juce::File& file, double sessionRate)
@@ -101,7 +119,7 @@ juce::String RecordingSession::loadFile (const juce::File& file, double sessionR
     clip->audio = resampleClip (decoded, fileRate, rate);
     clip->name = file.getFileName();
     clip->sampleRate = rate;
-    loaded.store (clip);
+    publishClip (clip);
     position.store (0);
 
     juce::String text = "Loaded " + clip->name;
@@ -114,14 +132,14 @@ juce::String RecordingSession::loadFile (const juce::File& file, double sessionR
 void RecordingSession::clear()
 {
     playing.store (false);
-    loaded.store (nullptr);
+    publishClip (nullptr);
     position.store (0);
     publishStatus ("Live input");
 }
 
 void RecordingSession::setPlaying (bool shouldPlay) noexcept
 {
-    if (shouldPlay && loaded.load() == nullptr)
+    if (shouldPlay && owned == nullptr)
         return;
     if (shouldPlay)
         position.store (0);
@@ -130,13 +148,19 @@ void RecordingSession::setPlaying (bool shouldPlay) noexcept
 
 bool RecordingSession::fillIfPlaying (juce::AudioBuffer<float>& buffer) noexcept
 {
-    if (! playing.load())
-        return false;
+    audioEnter.fetch_add (1, std::memory_order_seq_cst);
 
-    auto clip = loaded.load();
+    if (! playing.load())
+    {
+        audioLeave.fetch_add (1, std::memory_order_seq_cst);
+        return false;
+    }
+
+    const Clip* clip = published.load (std::memory_order_seq_cst);
     if (clip == nullptr)
     {
         playing.store (false);
+        audioLeave.fetch_add (1, std::memory_order_seq_cst);
         return false;
     }
 
@@ -160,6 +184,7 @@ bool RecordingSession::fillIfPlaying (juce::AudioBuffer<float>& buffer) noexcept
     position.store (cursor);
     if (cursor >= available)
         playing.store (false);
+    audioLeave.fetch_add (1, std::memory_order_seq_cst);
     return true;
 }
 
@@ -173,7 +198,7 @@ void RecordingSession::startSave (const juce::File& dest, double sampleRate, str
         return;
     }
 
-    auto clip = loaded.load();
+    auto clip = owned;
     if (clip == nullptr)
     {
         if (finished)
