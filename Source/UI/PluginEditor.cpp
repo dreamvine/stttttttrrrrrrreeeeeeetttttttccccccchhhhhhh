@@ -52,7 +52,7 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     setWantsKeyboardFocus(true);
 
     brand.setText("DREAMVINE", juce::dontSendNotification);
-    brand.setColour(juce::Label::textColourId, StretchLookAndFeel::amber);
+    brand.setColour(juce::Label::textColourId, StretchLookAndFeel::accent);
     brand.setFont(lookAndFeel.labelFont(11.0f));
     title.setText("Stretch It", juce::dontSendNotification);
     title.setColour(juce::Label::textColourId, StretchLookAndFeel::ink);
@@ -560,45 +560,33 @@ void StretchItEditor::paint(juce::Graphics& g)
     g.setGradientFill(bg);
     g.fillAll();
 
-    const auto accent = StretchLookAndFeel::amber.withAlpha(0.85f);
-    StretchLookAndFeel::drawPlate(g, headerPlate, accent, 0);
-    StretchLookAndFeel::drawPlate(g, stretchPlate, accent, 26);
-    StretchLookAndFeel::drawPlate(g, spectrumPlate, accent, 26);
-    StretchLookAndFeel::drawPlate(g, corePlate, accent, 26);
-    StretchLookAndFeel::drawPlate(g, texturePlate, accent, 26);
-    StretchLookAndFeel::drawPlate(g, filterPlate, accent, 26);
+    const auto plateAccent = StretchLookAndFeel::accent.withAlpha(0.85f);
+    StretchLookAndFeel::drawPlate(g, headerPlate, plateAccent, 0);
+    StretchLookAndFeel::drawPlate(g, stretchPlate, plateAccent, 26);
+    StretchLookAndFeel::drawPlate(g, spectrumPlate, plateAccent, 26);
+    StretchLookAndFeel::drawPlate(g, corePlate, plateAccent, 26);
+    StretchLookAndFeel::drawPlate(g, texturePlate, plateAccent, 26);
+    StretchLookAndFeel::drawPlate(g, filterPlate, plateAccent, 26);
 
     paintPlateTitle(g, stretchPlate, "STRETCH");
     paintPlateTitle(g, spectrumPlate, "SPECTRUM");
     paintPlateTitle(g, corePlate, "CORE");
 
-    g.setColour(StretchLookAndFeel::amber);
-    const float dots[3][2] {
+    const float dots[5][2] {
         { static_cast<float>(stretchPlate.getX() + 14), static_cast<float>(stretchPlate.getY() + 13) },
         { static_cast<float>(spectrumPlate.getX() + 14), static_cast<float>(spectrumPlate.getY() + 13) },
-        { static_cast<float>(corePlate.getX() + 14), static_cast<float>(corePlate.getY() + 13) }
+        { static_cast<float>(corePlate.getX() + 14), static_cast<float>(corePlate.getY() + 13) },
+        { static_cast<float>(texturePlate.getX() + 14), static_cast<float>(texturePlate.getY() + 13) },
+        { static_cast<float>(filterPlate.getX() + 14), static_cast<float>(filterPlate.getY() + 13) }
     };
     for (const auto& dot : dots)
     {
-        g.setColour(StretchLookAndFeel::amber.withAlpha(0.28f));
+        if (dot[0] <= 14.0f)
+            continue;
+        g.setColour(StretchLookAndFeel::accent.withAlpha(0.28f));
         g.fillEllipse(dot[0] - 5.0f, dot[1] - 5.0f, 10.0f, 10.0f);
-        g.setColour(StretchLookAndFeel::amber);
+        g.setColour(StretchLookAndFeel::accent);
         g.fillEllipse(dot[0] - 2.8f, dot[1] - 2.8f, 5.6f, 5.6f);
-    }
-
-    if (texturePlate.getHeight() > 0)
-    {
-        g.setColour(StretchLookAndFeel::amber.withAlpha(0.28f));
-        g.fillEllipse(static_cast<float>(texturePlate.getX() + 9), static_cast<float>(texturePlate.getY() + 8), 10.0f, 10.0f);
-        g.setColour(StretchLookAndFeel::amber);
-        g.fillEllipse(static_cast<float>(texturePlate.getX()) + 11.2f, static_cast<float>(texturePlate.getY()) + 10.2f, 5.6f, 5.6f);
-    }
-    if (filterPlate.getHeight() > 0)
-    {
-        g.setColour(StretchLookAndFeel::teal.withAlpha(0.28f));
-        g.fillEllipse(static_cast<float>(filterPlate.getX() + 9), static_cast<float>(filterPlate.getY() + 8), 10.0f, 10.0f);
-        g.setColour(StretchLookAndFeel::teal);
-        g.fillEllipse(static_cast<float>(filterPlate.getX()) + 11.2f, static_cast<float>(filterPlate.getY()) + 10.2f, 5.6f, 5.6f);
     }
 }
 

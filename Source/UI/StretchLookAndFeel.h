@@ -42,10 +42,11 @@ public:
     static const juce::Colour muted;
     static const juce::Colour line;
     static const juce::Colour lineSubtle;
-    static const juce::Colour amber;
-    static const juce::Colour amberInk;
-    static const juce::Colour teal;
+    static const juce::Colour accent;
+    static const juce::Colour accentInk;
+    static const juce::Colour accentSoft;
     static const juce::Colour freeze;
     static const juce::Colour well;
+    static const juce::Colour track;
 };
 } // namespace stretchit

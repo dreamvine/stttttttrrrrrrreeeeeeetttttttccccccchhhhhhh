@@ -136,8 +136,8 @@ void SpectrumView::paint(juce::Graphics& g)
     {
         fill.lineTo(plot.getRight(), plot.getBottom());
         fill.closeSubPath();
-        juce::ColourGradient gradient(StretchLookAndFeel::amber.withAlpha(0.82f), 0.0f, plot.getY(),
-                                      StretchLookAndFeel::teal.withAlpha(0.08f), 0.0f, plot.getBottom(), false);
+        juce::ColourGradient gradient(StretchLookAndFeel::accent.withAlpha(0.82f), 0.0f, plot.getY(),
+                                      StretchLookAndFeel::accentSoft.withAlpha(0.08f), 0.0f, plot.getBottom(), false);
         g.setGradientFill(gradient);
         g.fillPath(fill);
         g.setColour(StretchLookAndFeel::ink);
@@ -151,7 +151,7 @@ void SpectrumView::paint(juce::Graphics& g)
             if (peakHz[i] <= 0.0f)
                 continue;
             const float x = frequencyToX(peakHz[i], plot);
-            g.setColour(StretchLookAndFeel::amber.withAlpha(0.9f));
+            g.setColour(StretchLookAndFeel::accent.withAlpha(0.9f));
             const float dash[] = { 3.0f, 3.0f };
             g.drawDashedLine({ x, plot.getY(), x, plot.getBottom() }, dash, 2, 1.2f);
             g.setFont(juce::Font(juce::FontOptions(11.0f)));

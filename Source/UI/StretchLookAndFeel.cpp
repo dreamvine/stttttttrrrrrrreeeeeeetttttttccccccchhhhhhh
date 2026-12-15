@@ -4,20 +4,22 @@
 
 namespace stretchit
 {
-const juce::Colour StretchLookAndFeel::background { 0xff0a0807 };
-const juce::Colour StretchLookAndFeel::backgroundBottom { 0xff120f0c };
-const juce::Colour StretchLookAndFeel::panel { 0xff1f1a16 };
-const juce::Colour StretchLookAndFeel::card { 0xff221c18 };
-const juce::Colour StretchLookAndFeel::cardHeader { 0xff2a231e };
-const juce::Colour StretchLookAndFeel::ink { 0xfff4efe6 };
-const juce::Colour StretchLookAndFeel::muted { 0xff9c9186 };
-const juce::Colour StretchLookAndFeel::line { 0xff3c342c };
-const juce::Colour StretchLookAndFeel::lineSubtle { 0xff2a241f };
-const juce::Colour StretchLookAndFeel::amber { 0xffe4a15c };
-const juce::Colour StretchLookAndFeel::amberInk { 0xff2a1c10 };
-const juce::Colour StretchLookAndFeel::teal { 0xff8fbfb2 };
-const juce::Colour StretchLookAndFeel::freeze { 0xffd4654f };
-const juce::Colour StretchLookAndFeel::well { 0xff100d0b };
+// Navy / charcoal page with ice-blue accents, matching the 6AM blues-and-black plate language.
+const juce::Colour StretchLookAndFeel::background { 0xff0a0d12 };
+const juce::Colour StretchLookAndFeel::backgroundBottom { 0xff10151e };
+const juce::Colour StretchLookAndFeel::panel { 0xff141a24 };
+const juce::Colour StretchLookAndFeel::card { 0xff141a24 };
+const juce::Colour StretchLookAndFeel::cardHeader { 0xff18202c };
+const juce::Colour StretchLookAndFeel::ink { 0xffe6edf6 };
+const juce::Colour StretchLookAndFeel::muted { 0xffa4b2c5 };
+const juce::Colour StretchLookAndFeel::line { 0xff242f3e };
+const juce::Colour StretchLookAndFeel::lineSubtle { 0xff1c2532 };
+const juce::Colour StretchLookAndFeel::accent { 0xff67b7e8 };
+const juce::Colour StretchLookAndFeel::accentInk { 0xff0a1520 };
+const juce::Colour StretchLookAndFeel::accentSoft { 0xff3e7aa6 };
+const juce::Colour StretchLookAndFeel::freeze { 0xff70aef2 };
+const juce::Colour StretchLookAndFeel::well { 0xff0d1118 };
+const juce::Colour StretchLookAndFeel::track { 0xff222c3a };
 
 void StretchLookAndFeel::drawPlate(juce::Graphics& g,
                                    juce::Rectangle<int> bounds,
@@ -56,7 +58,7 @@ StretchLookAndFeel::StretchLookAndFeel()
 {
     setColour(juce::ResizableWindow::backgroundColourId, background);
     setColour(juce::Label::textColourId, ink);
-    setColour(juce::Slider::textBoxTextColourId, muted.brighter(0.25f));
+    setColour(juce::Slider::textBoxTextColourId, muted.brighter(0.15f));
     setColour(juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     setColour(juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
     setColour(juce::ComboBox::backgroundColourId, well);
@@ -64,7 +66,7 @@ StretchLookAndFeel::StretchLookAndFeel()
     setColour(juce::ComboBox::textColourId, ink);
     setColour(juce::PopupMenu::backgroundColourId, card);
     setColour(juce::PopupMenu::textColourId, ink);
-    setColour(juce::PopupMenu::highlightedBackgroundColourId, amber.withAlpha(0.22f));
+    setColour(juce::PopupMenu::highlightedBackgroundColourId, accent.withAlpha(0.22f));
     setColour(juce::PopupMenu::highlightedTextColourId, juce::Colours::white);
     setColour(juce::TextButton::buttonColourId, well);
     setColour(juce::TextButton::textColourOffId, muted);
@@ -95,30 +97,30 @@ void StretchLookAndFeel::drawRotarySlider(juce::Graphics& g, int x, int y, int w
     const auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
     const bool hovered = slider.isMouseOverOrDragging();
 
-    juce::Path track;
-    track.addCentredArc(centre.x, centre.y, arcRadius, arcRadius, 0.0f,
-                        rotaryStartAngle, rotaryEndAngle, true);
-    g.setColour(line);
-    g.strokePath(track, juce::PathStrokeType(2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    juce::Path trackPath;
+    trackPath.addCentredArc(centre.x, centre.y, arcRadius, arcRadius, 0.0f,
+                            rotaryStartAngle, rotaryEndAngle, true);
+    g.setColour(track);
+    g.strokePath(trackPath, juce::PathStrokeType(2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     juce::Path value;
     value.addCentredArc(centre.x, centre.y, arcRadius, arcRadius, 0.0f,
                         rotaryStartAngle, angle, true);
-    g.setColour((slider.isEnabled() ? amber : muted).withAlpha(hovered ? 0.28f : 0.16f));
+    g.setColour((slider.isEnabled() ? accent : muted).withAlpha(hovered ? 0.28f : 0.16f));
     g.strokePath(value, juce::PathStrokeType(5.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    g.setColour(slider.isEnabled() ? (hovered ? amber.brighter(0.15f) : amber) : muted);
+    g.setColour(slider.isEnabled() ? (hovered ? accent.brighter(0.15f) : accent) : muted);
     g.strokePath(value, juce::PathStrokeType(2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     g.setColour(juce::Colour(0x88040609));
     g.fillEllipse(centre.x - bodyRadius - 0.5f, centre.y - bodyRadius + 1.0f,
                   bodyRadius * 2.0f + 1.0f, bodyRadius * 2.0f + 1.0f);
 
-    juce::ColourGradient cap(juce::Colour(0xff2a241f), centre.x - bodyRadius * 0.5f, centre.y - bodyRadius * 0.7f,
-                             juce::Colour(0xff14110f), centre.x + bodyRadius * 0.5f, centre.y + bodyRadius * 0.8f, false);
+    juce::ColourGradient cap(juce::Colour(0xff273140), centre.x - bodyRadius * 0.5f, centre.y - bodyRadius * 0.7f,
+                             juce::Colour(0xff131922), centre.x + bodyRadius * 0.5f, centre.y + bodyRadius * 0.8f, false);
     g.setGradientFill(cap);
     g.fillEllipse(centre.x - bodyRadius, centre.y - bodyRadius, bodyRadius * 2.0f, bodyRadius * 2.0f);
 
-    g.setColour(hovered ? amber.withAlpha(0.65f) : juce::Colour(0xff3a322b));
+    g.setColour(hovered ? accent.withAlpha(0.65f) : juce::Colour(0xff324054));
     g.drawEllipse(centre.x - bodyRadius + 0.5f, centre.y - bodyRadius + 0.5f,
                   bodyRadius * 2.0f - 1.0f, bodyRadius * 2.0f - 1.0f, 1.0f);
 
@@ -144,15 +146,15 @@ void StretchLookAndFeel::drawLinearSlider(juce::Graphics& g, int x, int y, int w
 
     g.setColour(well);
     g.fillRoundedRectangle(trackX, cy - trackH * 0.5f - 0.5f, trackW, trackH + 1.0f, (trackH + 1.0f) * 0.5f);
-    g.setColour(line);
+    g.setColour(track);
     g.fillRoundedRectangle(trackX, cy - trackH * 0.5f, trackW, trackH, trackH * 0.5f);
 
     const float fillW = juce::jmax(0.0f, clamped - trackX);
     if (fillW > 0.5f)
     {
-        g.setColour(amber.withAlpha(hovered ? 0.30f : 0.18f));
+        g.setColour(accent.withAlpha(hovered ? 0.30f : 0.18f));
         g.fillRoundedRectangle(trackX, cy - trackH, fillW, trackH * 2.0f, trackH);
-        g.setColour(hovered ? amber.brighter(0.12f) : amber);
+        g.setColour(hovered ? accent.brighter(0.12f) : accent);
         g.fillRoundedRectangle(trackX, cy - trackH * 0.5f, fillW, trackH, trackH * 0.5f);
     }
 
@@ -161,7 +163,7 @@ void StretchLookAndFeel::drawLinearSlider(juce::Graphics& g, int x, int y, int w
     g.fillEllipse(clamped - thumbR, cy - thumbR + 1.0f, thumbR * 2.0f, thumbR * 2.0f);
     g.setColour(ink);
     g.fillEllipse(clamped - thumbR, cy - thumbR, thumbR * 2.0f, thumbR * 2.0f);
-    g.setColour(amber);
+    g.setColour(accent);
     g.drawEllipse(clamped - thumbR + 0.7f, cy - thumbR + 0.7f, thumbR * 2.0f - 1.4f, thumbR * 2.0f - 1.4f, 1.5f);
 }
 
@@ -171,11 +173,11 @@ void StretchLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b
     auto bounds = button.getLocalBounds().toFloat().reduced(0.5f);
     const bool on = button.getToggleState();
     const float corner = 5.0f;
-    juce::Colour fill = on ? amber.withAlpha(0.92f) : well;
+    juce::Colour fill = on ? accent.withAlpha(0.92f) : well;
     if (button.getComponentID() == "freeze" && on)
         fill = freeze;
     if (button.getComponentID() == "bypass" && on)
-        fill = juce::Colour(0xff6e6258);
+        fill = juce::Colour(0xff3a4a5c);
     if (button.getComponentID() == "section")
         fill = highlighted || down ? cardHeader.brighter(0.06f) : juce::Colours::transparentBlack;
     if (down)
@@ -189,7 +191,7 @@ void StretchLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b
 
     if (button.getComponentID() != "section")
     {
-        g.setColour(on ? fill : (highlighted ? amber.withAlpha(0.55f) : line));
+        g.setColour(on ? fill : (highlighted ? accent.withAlpha(0.55f) : line));
         g.drawRoundedRectangle(bounds, corner, 1.0f);
     }
 }
@@ -197,9 +199,9 @@ void StretchLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b
 void StretchLookAndFeel::drawButtonText(juce::Graphics& g, juce::TextButton& button, bool, bool)
 {
     const bool on = button.getToggleState();
-    auto colour = on ? amberInk : muted.brighter(0.15f);
+    auto colour = on ? accentInk : muted.brighter(0.15f);
     if (button.getComponentID() == "freeze" && on)
-        colour = juce::Colour(0xff2a100c);
+        colour = accentInk;
     if (button.getComponentID() == "bypass" && on)
         colour = ink;
     if (button.getComponentID() == "section")
@@ -226,14 +228,14 @@ void StretchLookAndFeel::drawToggleButton(juce::Graphics& g, juce::ToggleButton&
 
     if (on)
     {
-        juce::Colour fill = amber.withAlpha(highlighted ? 0.28f : 0.20f);
+        juce::Colour fill = accent.withAlpha(highlighted ? 0.28f : 0.20f);
         if (button.getComponentID() == "freeze")
             fill = freeze.withAlpha(highlighted ? 0.35f : 0.28f);
         if (button.getComponentID() == "bypass")
-            fill = juce::Colour(0xff6e6258).withAlpha(0.55f);
+            fill = juce::Colour(0xff3a4a5c).withAlpha(0.70f);
         g.setColour(fill);
         g.fillRoundedRectangle(bounds, corner);
-        g.setColour(button.getComponentID() == "freeze" ? freeze : amber.withAlpha(0.85f));
+        g.setColour(button.getComponentID() == "freeze" ? freeze : accent.withAlpha(0.85f));
         if (button.getComponentID() == "bypass")
             g.setColour(line.brighter(0.2f));
         g.drawRoundedRectangle(bounds, corner, 1.0f);
@@ -251,9 +253,9 @@ void StretchLookAndFeel::drawToggleButton(juce::Graphics& g, juce::ToggleButton&
     const float dotY = bounds.getCentreY() - dot * 0.5f;
     if (on)
     {
-        auto led = button.getComponentID() == "freeze" ? freeze : amber;
+        auto led = button.getComponentID() == "freeze" ? freeze : accent;
         if (button.getComponentID() == "bypass")
-            led = muted.brighter(0.35f);
+            led = muted.brighter(0.25f);
         g.setColour(led.withAlpha(0.35f));
         g.fillEllipse(dotX - 2.0f, dotY - 2.0f, dot + 4.0f, dot + 4.0f);
         g.setColour(led);
@@ -279,7 +281,7 @@ void StretchLookAndFeel::drawComboBox(juce::Graphics& g, int width, int height, 
     const bool hovered = box.isMouseOver() || isButtonDown || box.isPopupActive();
     g.setColour(hovered ? well.brighter(0.08f) : well);
     g.fillRoundedRectangle(bounds, 5.0f);
-    g.setColour(hovered ? amber.withAlpha(0.75f) : line);
+    g.setColour(hovered ? accent.withAlpha(0.75f) : line);
     g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
 
     const float arrow = 4.0f;
@@ -289,7 +291,7 @@ void StretchLookAndFeel::drawComboBox(juce::Graphics& g, int width, int height, 
     chevron.startNewSubPath(cx - arrow, cy - arrow * 0.42f);
     chevron.lineTo(cx, cy + arrow * 0.55f);
     chevron.lineTo(cx + arrow, cy - arrow * 0.42f);
-    g.setColour(hovered ? amber.brighter(0.15f) : amber.withAlpha(0.85f));
+    g.setColour(hovered ? accent.brighter(0.15f) : accent.withAlpha(0.85f));
     g.strokePath(chevron, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
@@ -307,7 +309,7 @@ juce::Label* StretchLookAndFeel::createSliderTextBox(juce::Slider& slider)
 {
     auto* label = LookAndFeel_V4::createSliderTextBox(slider);
     label->setFont(labelFont(10.5f));
-    label->setColour(juce::Label::textColourId, muted.brighter(0.35f));
+    label->setColour(juce::Label::textColourId, muted.brighter(0.25f));
     label->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     label->setColour(juce::Label::outlineColourId, juce::Colours::transparentBlack);
     return label;
