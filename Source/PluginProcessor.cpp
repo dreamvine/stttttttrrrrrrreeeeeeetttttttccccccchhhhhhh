@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "UI/ContractIds.h"
+#include "UI/FactoryPresets.h"
 
 #include <cmath>
 
@@ -209,9 +211,47 @@ stretchit::EngineParams StretchItProcessor::readParams() const noexcept
     return p;
 }
 
+juce::String StretchItProcessor::loadRecording (const juce::File& file)
+{
+    return recording.loadFile (file, preparedRate);
+}
+
+void StretchItProcessor::useLiveInput()
+{
+    recording.clear();
+}
+
+void StretchItProcessor::setRecordingPlaying (bool shouldPlay)
+{
+    recording.setPlaying (shouldPlay);
+}
+
+bool StretchItProcessor::recordingPlaying() const noexcept
+{
+    return recording.isPlaying();
+}
+
+bool StretchItProcessor::hasRecording() const noexcept
+{
+    return recording.hasFile();
+}
+
+juce::String StretchItProcessor::recordingStatus() const
+{
+    return recording.status();
+}
+
+void StretchItProcessor::saveProcessedRecording (const juce::File& dest, std::function<void (juce::String)> finished)
+{
+    const bool bypassed = raw (state, "bypass") >= 0.5f;
+    recording.startSave (dest, preparedRate, readParams(), bypassed, std::move (finished));
+}
+
 void StretchItProcessor::render (juce::AudioBuffer<float>& buffer, bool bypass) noexcept
 {
     juce::ScopedNoDenormals noDenormals;
+    // Playback replaces live input only while a loaded file is playing.
+    recording.fillIfPlaying (buffer);
     const int frames = buffer.getNumSamples();
     const int channels = juce::jmin (2, buffer.getNumChannels());
     if (frames <= 0 || channels <= 0)
@@ -250,6 +290,46 @@ void StretchItProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer,
 juce::AudioProcessorParameter* StretchItProcessor::getBypassParameter() const
 {
     return state.getParameter ("bypass");
+}
+
+int StretchItProcessor::getNumPrograms()
+{
+    return 1 + stretchit::factoryPresetCount();
+}
+
+int StretchItProcessor::getCurrentProgram()
+{
+    return currentProgram;
+}
+
+void StretchItProcessor::setCurrentProgram (int index)
+{
+    if (index < 0 || index >= getNumPrograms())
+        return;
+
+    currentProgram = index;
+    if (index == 0)
+    {
+        for (int i = 0; i < stretchit::ids::allParameterIdCount; ++i)
+        {
+            if (auto* parameter = state.getParameter (stretchit::ids::allParameterIds[i]))
+                parameter->setValueNotifyingHost (parameter->getDefaultValue());
+        }
+        if (auto* bypass = state.getParameter (stretchit::ids::bypass))
+            bypass->setValueNotifyingHost (bypass->getDefaultValue());
+        return;
+    }
+
+    stretchit::applyFactoryPreset (state, index - 1);
+}
+
+const juce::String StretchItProcessor::getProgramName (int index)
+{
+    if (index == 0)
+        return "Default";
+    if (index > 0 && index <= stretchit::factoryPresetCount())
+        return stretchit::factoryPresetName (index - 1);
+    return {};
 }
 
 juce::AudioProcessorEditor* StretchItProcessor::createEditor()

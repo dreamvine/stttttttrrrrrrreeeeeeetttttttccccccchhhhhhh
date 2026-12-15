@@ -38,7 +38,7 @@ juce_add_plugin(StretchIt
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
-    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE Drvn
     PLUGIN_CODE StIt
@@ -57,6 +57,11 @@ target_sources(StretchIt
         Source/StretchEngine.cpp
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
+        Source/UI/PluginEditor.cpp
+        Source/UI/SpectrumView.cpp
+        Source/UI/StretchLookAndFeel.cpp
+        Source/UI/FactoryPresets.cpp
+        Source/RecordingSession.cpp
 )
 
 target_include_directories(StretchIt PRIVATE Source)
@@ -92,4 +97,38 @@ target_include_directories(StretchItSmoke PRIVATE Source)
 target_compile_features(StretchItSmoke PRIVATE cxx_std_20)
 if(APPLE)
     target_link_libraries(StretchItSmoke PRIVATE "-framework Accelerate")
+endif()
+
+# Linux preview of the editor. The Audio Unit itself is macOS/Accelerate only.
+if(NOT APPLE)
+    juce_add_gui_app(StretchItUiPreview
+        PRODUCT_NAME "Stretch It UI Preview"
+        NEEDS_CURL FALSE
+        NEEDS_WEB_BROWSER FALSE
+    )
+    target_sources(StretchItUiPreview
+        PRIVATE
+            preview/PreviewMain.cpp
+            Source/UI/PluginEditor.cpp
+            Source/UI/SpectrumView.cpp
+            Source/UI/StretchLookAndFeel.cpp
+            Source/UI/FactoryPresets.cpp
+            Source/RecordingSession.cpp
+            preview/PreviewEngine.cpp
+    )
+    target_include_directories(StretchItUiPreview PRIVATE Source)
+    target_compile_definitions(StretchItUiPreview
+        PRIVATE
+            JUCE_WEB_BROWSER=0
+            JUCE_USE_CURL=0
+    )
+    target_link_libraries(StretchItUiPreview
+        PRIVATE
+            juce::juce_audio_processors
+            juce::juce_audio_formats
+            juce::juce_gui_extra
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags
+    )
 endif()
