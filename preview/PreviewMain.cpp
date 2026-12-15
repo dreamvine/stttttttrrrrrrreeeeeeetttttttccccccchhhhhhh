@@ -236,15 +236,15 @@ private:
 
             if (step == 0)
             {
-                editor.setSize(960, 640);
+                editor.setSize(1080, 680);
                 if (editor.missingParameterSummary().isNotEmpty())
                     fail("missing parameters: " + editor.missingParameterSummary());
                 if (std::abs(processor.state.getRawParameterValue(stretchit::ids::stretch)->load() - 16.0f) > 0.05f)
                     fail("default stretch is not 16");
                 if (juce::roundToInt(processor.state.getRawParameterValue(stretchit::ids::windowSize)->load()) != 1)
                     fail("default window is not 8192");
-                if (editor.getWidth() != 960 || editor.getHeight() != 640)
-                    fail("editor did not open at 960x640: "
+                if (editor.getWidth() != 1080 || editor.getHeight() != 680)
+                    fail("editor did not open at 1080x680: "
                          + juce::String(editor.getWidth()) + "x" + juce::String(editor.getHeight()));
                 if (!editor.coreControlsReachable())
                     fail("controls left the visible area at the opening size");
@@ -272,27 +272,27 @@ private:
             {
                 editor.setTextureExpanded(false);
                 editor.setFilterExpanded(false);
-                editor.setSize(960, 640);
+                editor.setSize(1080, 680);
             }
             else if (step == stretchit::factoryPresetCount() + 3)
             {
-                if (editor.getWidth() != 960 || editor.getHeight() != 640)
-                    fail("editor did not accept 960x640");
+                if (editor.getWidth() != 1080 || editor.getHeight() != 680)
+                    fail("editor did not accept 1080x680");
                 if (!editor.coreControlsReachable())
-                    fail("controls left the visible area at 960x640");
+                    fail("controls left the visible area at 1080x680");
                 if (editor.contentCanScroll())
-                    fail("editor still scrolls at 960x640");
+                    fail("editor still scrolls at 1080x680");
                 snapshot("ui-collapsed-resized.png");
                 editor.setTextureExpanded(true);
                 editor.setFilterExpanded(true);
-                editor.setSize(960, 640);
+                editor.setSize(1080, 680);
             }
             else if (step == stretchit::factoryPresetCount() + 4)
             {
                 if (!editor.coreControlsReachable())
-                    fail("expanded controls left the visible area at 960x640");
+                    fail("expanded controls left the visible area at 1080x680");
                 if (editor.contentCanScroll())
-                    fail("expanded editor still scrolls at 960x640");
+                    fail("expanded editor still scrolls at 1080x680");
                 snapshot("ui-expanded-short.png");
                 snapshot("ui-plates-default.png");
                 if (auto* window = processor.state.getParameter(stretchit::ids::windowSize))
