@@ -242,6 +242,12 @@ private:
                     fail("default stretch is not 16");
                 if (juce::roundToInt(processor.state.getRawParameterValue(stretchit::ids::windowSize)->load()) != 1)
                     fail("default window is not 8192");
+                if (!editor.coreControlsReachable())
+                    fail("controls left the visible area at the opening size");
+                if (editor.selectedWindowIndex() != 1)
+                    fail("default window button is not 8k");
+                if (!editor.windowReadout().contains("window 8192") || !editor.windowReadout().contains("171 ms"))
+                    fail("default readout does not match window 8192: " + editor.windowReadout());
             }
             else if (step == 1)
             {
@@ -269,7 +275,9 @@ private:
                 if (editor.getWidth() != 760 || editor.getHeight() != 640)
                     fail("editor did not accept 760x640");
                 if (!editor.coreControlsReachable())
-                    fail("core controls left the visible area at 760x640");
+                    fail("controls left the visible area at 760x640");
+                if (editor.contentCanScroll())
+                    fail("editor still scrolls at 760x640");
                 snapshot("ui-collapsed-resized.png");
                 editor.setTextureExpanded(true);
                 editor.setFilterExpanded(true);
@@ -277,13 +285,22 @@ private:
             }
             else if (step == stretchit::factoryPresetCount() + 4)
             {
-                if (!editor.contentCanScroll())
-                    fail("expanded sections did not become scrollable at 760x640");
+                if (!editor.coreControlsReachable())
+                    fail("expanded controls left the visible area at 760x640");
+                if (editor.contentCanScroll())
+                    fail("expanded editor still scrolls at 760x640");
                 snapshot("ui-expanded-short.png");
+                if (auto* window = processor.state.getParameter(stretchit::ids::windowSize))
+                    window->setValueNotifyingHost(window->convertTo0to1(3.0f));
                 writeTone("/tmp/stretch-it-load.wav");
             }
             else if (step == stretchit::factoryPresetCount() + 5)
             {
+                if (editor.selectedWindowIndex() != 3)
+                    fail("32k window button is not selected");
+                if (!editor.windowReadout().contains("window 32768") || !editor.windowReadout().contains("683 ms"))
+                    fail("readout does not match window 32768: " + editor.windowReadout());
+                snapshot("ui-window-32k.png");
                 const auto status = editor.loadRecordingForTest(juce::File("/tmp/stretch-it-load.wav"));
                 if (!status.contains("Loaded"))
                     fail("load recording failed: " + status);

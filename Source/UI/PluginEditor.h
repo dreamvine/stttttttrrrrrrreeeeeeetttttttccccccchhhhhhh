@@ -40,6 +40,8 @@ public:
     void saveRecordingForTest(const juce::File& file);
     bool coreControlsReachable() const;
     bool contentCanScroll() const;
+    int selectedWindowIndex() const;
+    juce::String windowReadout() const;
 
 private:
     struct Knob
@@ -57,10 +59,10 @@ private:
     void updateReadout();
     void updateWindowButtons();
     void chooseWindow(int index);
-    int sectionContentHeight() const;
-    void fitCollapsedWindow();
-    void layoutFixedControls(juce::Rectangle<int> area);
-    void layoutSections(juce::Rectangle<int> area);
+    int windowIndex() const;
+    int windowSamples() const;
+    void layoutControls(juce::Rectangle<int> area);
+    void layoutKnobRow(juce::Rectangle<int> row, std::initializer_list<Knob*> knobs);
     void chooseRecording();
     void chooseSave();
     void refreshRecordingButtons();
@@ -124,11 +126,6 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> gateBypassAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> peaksBypassAttachment;
     std::unique_ptr<juce::ParameterAttachment> hostBypassAttachment;
-
-    juce::Component fixedBar;
-    juce::Viewport viewport;
-    juce::Component content;
-    int fixedHeight = 280;
 
     bool textureExpanded = true;
     bool filterExpanded = true;
