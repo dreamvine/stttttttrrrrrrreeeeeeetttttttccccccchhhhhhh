@@ -28,11 +28,20 @@ public:
     juce::Font getTextButtonFont(juce::TextButton&, int buttonHeight) override;
     juce::Label* createSliderTextBox(juce::Slider&) override;
 
+    static void drawPlate(juce::Graphics& g,
+                          juce::Rectangle<int> bounds,
+                          juce::Colour topAccent = juce::Colours::transparentBlack,
+                          int headerHeight = 0);
+
     static const juce::Colour background;
+    static const juce::Colour backgroundBottom;
     static const juce::Colour panel;
+    static const juce::Colour card;
+    static const juce::Colour cardHeader;
     static const juce::Colour ink;
     static const juce::Colour muted;
     static const juce::Colour line;
+    static const juce::Colour lineSubtle;
     static const juce::Colour amber;
     static const juce::Colour amberInk;
     static const juce::Colour teal;

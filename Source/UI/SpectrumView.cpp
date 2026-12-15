@@ -64,11 +64,8 @@ void SpectrumView::paint(juce::Graphics& g)
 {
     g.fillAll(StretchLookAndFeel::well);
 
-    auto bounds = getLocalBounds().toFloat().reduced(1.0f);
-    g.setColour(StretchLookAndFeel::line);
-    g.drawRoundedRectangle(bounds, 8.0f, 1.0f);
-
-    auto plot = bounds.reduced(12.0f, 10.0f);
+    auto bounds = getLocalBounds().toFloat();
+    auto plot = bounds.reduced(10.0f, 8.0f);
     plot.removeFromBottom(14.0f);
 
     const double rate = feed.sampleRate() > 0.0 ? feed.sampleRate() : 48000.0;

@@ -61,8 +61,9 @@ private:
     void chooseWindow(int index);
     int windowIndex() const;
     int windowSamples() const;
-    void layoutControls(juce::Rectangle<int> area);
+    void layoutControls();
     void layoutKnobRow(juce::Rectangle<int> row, std::initializer_list<Knob*> knobs);
+    void paintPlateTitle(juce::Graphics& g, juce::Rectangle<int> plate, const juce::String& title) const;
     void chooseRecording();
     void chooseSave();
     void refreshRecordingButtons();
@@ -110,8 +111,8 @@ private:
     std::unique_ptr<juce::FileChooser> chooser;
     juce::String lastSaveStatus;
 
-    juce::TextButton textureHeader { "Texture" };
-    juce::TextButton filterHeader { "Filter" };
+    juce::TextButton textureHeader { "TEXTURE" };
+    juce::TextButton filterHeader { "FILTER" };
     juce::ToggleButton feedbackBypass { "Recirc bypass" };
     juce::ToggleButton modBypass { "Mod bypass" };
     juce::ToggleButton cloudBypass { "Cloud bypass" };
@@ -126,6 +127,13 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> gateBypassAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> peaksBypassAttachment;
     std::unique_ptr<juce::ParameterAttachment> hostBypassAttachment;
+
+    juce::Rectangle<int> headerPlate;
+    juce::Rectangle<int> stretchPlate;
+    juce::Rectangle<int> spectrumPlate;
+    juce::Rectangle<int> corePlate;
+    juce::Rectangle<int> texturePlate;
+    juce::Rectangle<int> filterPlate;
 
     bool textureExpanded = true;
     bool filterExpanded = true;
