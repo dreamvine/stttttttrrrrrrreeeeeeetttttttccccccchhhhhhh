@@ -146,6 +146,7 @@ public:
         setResizable(true, true);
         centreWithSize(editor.getWidth(), editor.getHeight() + 28);
         setVisible(true);
+        editor.startUiTimer();
     }
 
     void closeButtonPressed() override { juce::JUCEApplication::getInstance()->systemRequestedQuit(); }

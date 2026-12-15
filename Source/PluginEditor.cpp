@@ -5,6 +5,7 @@ StretchItEditor::StretchItEditor (StretchItProcessor& processor)
                                   static_cast<stretchit::RecordingControls*> (this)),
       owner (processor)
 {
+    startUiTimer();
 }
 
 juce::String StretchItEditor::loadRecording (const juce::File& file)

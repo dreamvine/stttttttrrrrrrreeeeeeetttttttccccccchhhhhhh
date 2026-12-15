@@ -10,6 +10,10 @@ SpectrumView::SpectrumView(const SpectrumFeed& feedToUse)
 {
     setOpaque(true);
     setInterceptsMouseClicks(false, false);
+}
+
+void SpectrumView::startUpdates()
+{
     startTimerHz(60);
 }
 

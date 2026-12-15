@@ -226,8 +226,9 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     saveResult.onClick = [this] { chooseSave(); };
     recordingStatus.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
     recordingStatus.setFont(lookAndFeel.labelFont(12.0f));
-    recordingStatus.setText(recording != nullptr ? recording->recordingStatus() : "Live input",
-                            juce::dontSendNotification);
+    // The host wrapper is not fully constructed yet, so do not call into
+    // RecordingControls here. The timer reads the status after construction.
+    recordingStatus.setText("Live input", juce::dontSendNotification);
 
     textureHeader.setClickingTogglesState(false);
     filterHeader.setClickingTogglesState(false);
@@ -297,7 +298,6 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     setResizable(true, true);
     setResizeLimits(640, 420, 1800, 1600);
     setSize(860, 640);
-    startTimerHz(20);
 }
 
 StretchItEditor::~StretchItEditor()
@@ -404,6 +404,12 @@ void StretchItEditor::refreshPresetMenu()
         presetBox.setSelectedId(id, juce::dontSendNotification);
         lastPreset = match;
     }
+}
+
+void StretchItEditor::startUiTimer()
+{
+    startTimerHz(20);
+    spectrum.startUpdates();
 }
 
 void StretchItEditor::applyPresetForTest(int index)

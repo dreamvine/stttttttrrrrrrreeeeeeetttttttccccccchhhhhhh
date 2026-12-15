@@ -33,6 +33,7 @@ public:
     juce::String missingParameterSummary() const { return missingParameters; }
 
     // Used by the Linux preview snapshot path.
+    void startUiTimer();
     void applyPresetForTest(int index);
     void refreshPresetMenu();
     juce::String loadRecordingForTest(const juce::File& file);

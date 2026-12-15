@@ -11,6 +11,7 @@ public:
     explicit SpectrumView(const SpectrumFeed& feed);
     ~SpectrumView() override;
 
+    void startUpdates();
     void setShowPeakMarkers(bool shouldShow);
     bool showsPeakMarkers() const noexcept { return showPeakMarkers; }
     int paintedFrames() const noexcept { return frames; }
