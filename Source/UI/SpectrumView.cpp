@@ -74,7 +74,7 @@ void SpectrumView::paint(juce::Graphics& g)
 
     g.setColour(StretchLookAndFeel::line.withAlpha(0.7f));
     const float ticks[] = { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f };
-    g.setFont(juce::Font(juce::FontOptions(11.0f)));
+    g.setFont(juce::Font(juce::FontOptions(12.0f)));
     for (float hz : ticks)
     {
         if (hz >= static_cast<float>(rate * 0.5))
@@ -154,15 +154,15 @@ void SpectrumView::paint(juce::Graphics& g)
             g.setColour(StretchLookAndFeel::accent.withAlpha(0.9f));
             const float dash[] = { 3.0f, 3.0f };
             g.drawDashedLine({ x, plot.getY(), x, plot.getBottom() }, dash, 2, 1.2f);
-            g.setFont(juce::Font(juce::FontOptions(11.0f)));
+            g.setFont(juce::Font(juce::FontOptions(12.0f)));
             g.drawText(juce::String(juce::roundToInt(peakHz[i])) + " Hz",
-                       juce::Rectangle<float>(x + 4.0f, plot.getY() + static_cast<float>(i) * 13.0f, 64.0f, 13.0f),
+                       juce::Rectangle<float>(x + 4.0f, plot.getY() + static_cast<float>(i) * 14.0f, 72.0f, 14.0f),
                        juce::Justification::centredLeft, false);
         }
     }
 
     g.setColour(StretchLookAndFeel::muted);
-    g.setFont(juce::Font(juce::FontOptions(11.0f)));
+    g.setFont(juce::Font(juce::FontOptions(12.0f)));
     g.drawText("post-module", bounds.reduced(10.0f, 6.0f).removeFromTop(14.0f), juce::Justification::topRight, false);
 }
 } // namespace stretchit

@@ -53,14 +53,14 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
 
     brand.setText("DREAMVINE", juce::dontSendNotification);
     brand.setColour(juce::Label::textColourId, StretchLookAndFeel::accent);
-    brand.setFont(lookAndFeel.labelFont(11.0f));
+    brand.setFont(lookAndFeel.labelFont(12.5f).boldened());
     title.setText("Stretch It", juce::dontSendNotification);
     title.setColour(juce::Label::textColourId, StretchLookAndFeel::ink);
-    title.setFont(lookAndFeel.labelFont(20.0f).boldened());
+    title.setFont(lookAndFeel.labelFont(24.0f).boldened());
     readout.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
-    readout.setFont(lookAndFeel.labelFont(11.5f));
+    readout.setFont(lookAndFeel.labelFont(13.0f));
     missingBanner.setColour(juce::Label::textColourId, StretchLookAndFeel::freeze);
-    missingBanner.setFont(lookAndFeel.labelFont(12.0f));
+    missingBanner.setFont(lookAndFeel.labelFont(13.0f));
 
     presetBox.addItem("Default", 1);
     for (int i = 0; i < factoryPresetCount(); ++i)
@@ -108,7 +108,7 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     stretchSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 72, 22);
     stretchName.setText("Stretch", juce::dontSendNotification);
     stretchName.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
-    stretchName.setFont(lookAndFeel.labelFont(12.0f));
+    stretchName.setFont(lookAndFeel.labelFont(14.0f).boldened());
     if (parameter(ids::stretch) != nullptr)
     {
         stretchAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(
@@ -226,7 +226,7 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
     };
     saveResult.onClick = [this] { chooseSave(); };
     recordingStatus.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
-    recordingStatus.setFont(lookAndFeel.labelFont(12.0f));
+    recordingStatus.setFont(lookAndFeel.labelFont(13.0f));
     // The host wrapper is not fully constructed yet, so do not call into
     // RecordingControls here. The timer reads the status after construction.
     recordingStatus.setText("Live input", juce::dontSendNotification);
@@ -292,8 +292,8 @@ StretchItEditor::StretchItEditor(juce::AudioProcessor& processorToUse,
         addAndMakeVisible(missingBanner);
 
     setResizable(true, true);
-    setResizeLimits(980, 640, 1600, 1200);
-    setSize(1080, 680);
+    setResizeLimits(1040, 680, 1800, 1400);
+    setSize(1180, 740);
 }
 
 StretchItEditor::~StretchItEditor()
@@ -313,9 +313,9 @@ void StretchItEditor::buildKnob(Knob& knob, const char* id, const juce::String& 
     knob.name.setText(name, juce::dontSendNotification);
     knob.name.setJustificationType(juce::Justification::centred);
     knob.name.setColour(juce::Label::textColourId, StretchLookAndFeel::muted);
-    knob.name.setFont(lookAndFeel.labelFont(12.0f));
+    knob.name.setFont(lookAndFeel.labelFont(13.0f));
     knob.slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    knob.slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 78, 16);
+    knob.slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 92, 20);
     knob.slider.setRotaryParameters(juce::MathConstants<float>::pi * 1.15f,
                                     juce::MathConstants<float>::pi * 2.85f, true);
     if (parameter(id) != nullptr)
@@ -328,7 +328,7 @@ void StretchItEditor::buildKnob(Knob& knob, const char* id, const juce::String& 
 
 void StretchItEditor::layoutKnob(Knob& knob, juce::Rectangle<int> area)
 {
-    knob.name.setBounds(area.removeFromTop(14));
+    knob.name.setBounds(area.removeFromTop(18));
     knob.slider.setBounds(area.reduced(2, 0));
 }
 
@@ -549,8 +549,8 @@ bool StretchItEditor::keyPressed(const juce::KeyPress& key)
 void StretchItEditor::paintPlateTitle(juce::Graphics& g, juce::Rectangle<int> plate, const juce::String& titleText) const
 {
     g.setColour(StretchLookAndFeel::ink);
-    g.setFont(lookAndFeel.labelFont(11.0f).boldened());
-    g.drawText(titleText, plate.getX() + 24, plate.getY(), 160, 26, juce::Justification::centredLeft, false);
+    g.setFont(lookAndFeel.labelFont(13.0f).boldened());
+    g.drawText(titleText, plate.getX() + 28, plate.getY(), 180, 30, juce::Justification::centredLeft, false);
 }
 
 void StretchItEditor::paint(juce::Graphics& g)
@@ -560,7 +560,7 @@ void StretchItEditor::paint(juce::Graphics& g)
     g.setGradientFill(bg);
     g.fillAll();
 
-    const auto plateAccent = StretchLookAndFeel::accent.withAlpha(0.85f);
+    const auto plateAccent = StretchLookAndFeel::accent.withAlpha(0.70f);
     StretchLookAndFeel::drawPlate(g, headerPlate, plateAccent, 0);
     StretchLookAndFeel::drawPlate(g, stretchPlate, plateAccent, 26);
     StretchLookAndFeel::drawPlate(g, spectrumPlate, plateAccent, 26);
@@ -573,20 +573,20 @@ void StretchItEditor::paint(juce::Graphics& g)
     paintPlateTitle(g, corePlate, "CORE");
 
     const float dots[5][2] {
-        { static_cast<float>(stretchPlate.getX() + 14), static_cast<float>(stretchPlate.getY() + 13) },
-        { static_cast<float>(spectrumPlate.getX() + 14), static_cast<float>(spectrumPlate.getY() + 13) },
-        { static_cast<float>(corePlate.getX() + 14), static_cast<float>(corePlate.getY() + 13) },
-        { static_cast<float>(texturePlate.getX() + 14), static_cast<float>(texturePlate.getY() + 13) },
-        { static_cast<float>(filterPlate.getX() + 14), static_cast<float>(filterPlate.getY() + 13) }
+        { static_cast<float>(stretchPlate.getX() + 16), static_cast<float>(stretchPlate.getY() + 17) },
+        { static_cast<float>(spectrumPlate.getX() + 16), static_cast<float>(spectrumPlate.getY() + 17) },
+        { static_cast<float>(corePlate.getX() + 16), static_cast<float>(corePlate.getY() + 17) },
+        { static_cast<float>(texturePlate.getX() + 16), static_cast<float>(texturePlate.getY() + 17) },
+        { static_cast<float>(filterPlate.getX() + 16), static_cast<float>(filterPlate.getY() + 17) }
     };
     for (const auto& dot : dots)
     {
         if (dot[0] <= 14.0f)
             continue;
-        g.setColour(StretchLookAndFeel::accent.withAlpha(0.28f));
-        g.fillEllipse(dot[0] - 5.0f, dot[1] - 5.0f, 10.0f, 10.0f);
+        g.setColour(StretchLookAndFeel::accent.withAlpha(0.18f));
+        g.fillEllipse(dot[0] - 5.5f, dot[1] - 5.5f, 11.0f, 11.0f);
         g.setColour(StretchLookAndFeel::accent);
-        g.fillEllipse(dot[0] - 2.8f, dot[1] - 2.8f, 5.6f, 5.6f);
+        g.fillEllipse(dot[0] - 3.0f, dot[1] - 3.0f, 6.0f, 6.0f);
     }
 }
 
@@ -661,81 +661,81 @@ void StretchItEditor::refreshRecordingButtons()
 
 void StretchItEditor::layoutControls()
 {
-    constexpr int pad = 18;
-    constexpr int gap = 12;
-    constexpr int plateHeader = 30;
-    constexpr int plateInset = 16;
+    constexpr int pad = 22;
+    constexpr int gap = 14;
+    constexpr int plateHeader = 34;
+    constexpr int plateInset = 18;
 
     auto bounds = getLocalBounds().reduced(pad);
 
-    headerPlate = bounds.removeFromTop(58);
+    headerPlate = bounds.removeFromTop(64);
     bounds.removeFromTop(gap);
-    stretchPlate = bounds.removeFromTop(68);
+    stretchPlate = bounds.removeFromTop(78);
     bounds.removeFromTop(gap);
 
     const int textureRows = textureExpanded ? 1 : 0;
     const int filterRows = filterExpanded ? 3 : 0;
     const int knobRows = 1 + textureRows + filterRows;
-    int rowHeight = 72;
-    int spectrumBody = 92;
+    int rowHeight = 88;
+    int spectrumBody = 100;
 
     const int gaps = gap * 3;
     auto plateHeights = [&](int body, int row)
     {
         return (plateHeader + body)
             + (plateHeader + row)
-            + (plateHeader + textureRows * row + (textureRows > 0 ? 6 : 0))
-            + (plateHeader + filterRows * row + (filterRows > 0 ? 10 : 0));
+            + (plateHeader + textureRows * row + (textureRows > 0 ? 8 : 0))
+            + (plateHeader + filterRows * row + (filterRows > 0 ? 12 : 0));
     };
 
-    int budget = juce::jmax(220, bounds.getHeight() - gaps);
+    int budget = juce::jmax(240, bounds.getHeight() - gaps);
     int total = plateHeights(spectrumBody, rowHeight);
     if (total < budget)
     {
         int spare = budget - total;
-        const int spectrumExtra = juce::jmin(36, spare);
+        const int spectrumExtra = juce::jmin(40, spare);
         spectrumBody += spectrumExtra;
         spare -= spectrumExtra;
         if (spare > 0 && knobRows > 0)
-            rowHeight += juce::jmin(10, spare / knobRows);
+            rowHeight += juce::jmin(12, spare / knobRows);
     }
     else if (total > budget)
     {
         int deficit = total - budget;
-        const int spectrumCut = juce::jmin(deficit, juce::jmax(0, spectrumBody - 72));
+        const int spectrumCut = juce::jmin(deficit, juce::jmax(0, spectrumBody - 78));
         spectrumBody -= spectrumCut;
         deficit -= spectrumCut;
         if (deficit > 0 && knobRows > 0)
-            rowHeight = juce::jmax(58, rowHeight - (deficit + knobRows - 1) / knobRows);
+            rowHeight = juce::jmax(70, rowHeight - (deficit + knobRows - 1) / knobRows);
     }
 
     spectrumPlate = bounds.removeFromTop(plateHeader + spectrumBody);
     bounds.removeFromTop(gap);
     corePlate = bounds.removeFromTop(plateHeader + rowHeight);
     bounds.removeFromTop(gap);
-    texturePlate = bounds.removeFromTop(plateHeader + textureRows * rowHeight + (textureRows > 0 ? 6 : 0));
+    texturePlate = bounds.removeFromTop(plateHeader + textureRows * rowHeight + (textureRows > 0 ? 8 : 0));
     bounds.removeFromTop(gap);
-    filterPlate = bounds.removeFromTop(plateHeader + filterRows * rowHeight + (filterRows > 0 ? 10 : 0));
+    filterPlate = bounds.removeFromTop(plateHeader + filterRows * rowHeight + (filterRows > 0 ? 12 : 0));
 
     {
         auto area = headerPlate.reduced(plateInset, 8);
-        auto top = area.removeFromTop(24);
-        title.setBounds(top.removeFromLeft(132));
-        brand.setBounds(top.removeFromLeft(100).withTrimmedTop(5));
-        bypassButton.setBounds(top.removeFromRight(92).reduced(0, 0));
-        top.removeFromRight(10);
-        presetBox.setBounds(top.removeFromRight(juce::jmin(220, juce::jmax(160, top.getWidth()))).reduced(0, 0));
+        auto top = area.removeFromTop(28);
+        title.setBounds(top.removeFromLeft(150));
+        brand.setBounds(top.removeFromLeft(112).withTrimmedTop(6));
+        bypassButton.setBounds(top.removeFromRight(100).reduced(0, 1));
+        top.removeFromRight(12);
+        presetBox.setBounds(top.removeFromRight(juce::jmin(240, juce::jmax(180, top.getWidth()))).reduced(0, 1));
 
         area.removeFromTop(4);
         auto files = area;
-        loadRecording.setBounds(files.removeFromLeft(132).reduced(0, 1));
-        files.removeFromLeft(8);
-        playRecording.setBounds(files.removeFromLeft(66).reduced(0, 1));
-        files.removeFromLeft(8);
-        liveInput.setBounds(files.removeFromLeft(98).reduced(0, 1));
-        files.removeFromLeft(8);
-        saveResult.setBounds(files.removeFromLeft(104).reduced(0, 1));
-        files.removeFromLeft(12);
+        loadRecording.setBounds(files.removeFromLeft(148).reduced(0, 1));
+        files.removeFromLeft(10);
+        playRecording.setBounds(files.removeFromLeft(74).reduced(0, 1));
+        files.removeFromLeft(10);
+        liveInput.setBounds(files.removeFromLeft(110).reduced(0, 1));
+        files.removeFromLeft(10);
+        saveResult.setBounds(files.removeFromLeft(116).reduced(0, 1));
+        files.removeFromLeft(14);
         recordingStatus.setBounds(files);
     }
 
@@ -744,42 +744,42 @@ void StretchItEditor::layoutControls()
                                 headerPlate.getWidth() - plateInset * 2, 14);
 
     {
-        auto area = stretchPlate.withTrimmedTop(plateHeader).reduced(plateInset, 10);
-        stretchName.setBounds(area.removeFromLeft(68));
-        freezeButton.setBounds(area.removeFromRight(90).reduced(0, 1));
-        area.removeFromRight(12);
-        const int windowWidth = 56;
+        auto area = stretchPlate.withTrimmedTop(plateHeader).reduced(plateInset, 12);
+        stretchName.setBounds(area.removeFromLeft(78));
+        freezeButton.setBounds(area.removeFromRight(102).reduced(0, 2));
+        area.removeFromRight(14);
+        const int windowWidth = 64;
         for (int i = 3; i >= 0; --i)
-            windowButtons[i].setBounds(area.removeFromRight(windowWidth).reduced(3, 1));
-        area.removeFromRight(12);
+            windowButtons[i].setBounds(area.removeFromRight(windowWidth).reduced(3, 2));
+        area.removeFromRight(14);
         stretchSlider.setBounds(area);
     }
 
     {
         auto header = spectrumPlate.withHeight(plateHeader).reduced(plateInset, 0);
-        header.removeFromLeft(118);
-        peakMarkers.setBounds(header.removeFromRight(128).reduced(0, 4));
-        header.removeFromRight(10);
-        readout.setBounds(header.reduced(0, 4));
-        spectrum.setBounds(spectrumPlate.withTrimmedTop(plateHeader).reduced(plateInset, 10));
+        header.removeFromLeft(130);
+        peakMarkers.setBounds(header.removeFromRight(140).reduced(0, 5));
+        header.removeFromRight(12);
+        readout.setBounds(header.reduced(0, 5));
+        spectrum.setBounds(spectrumPlate.withTrimmedTop(plateHeader).reduced(plateInset, 12));
     }
 
     {
-        auto area = corePlate.withTrimmedTop(plateHeader).reduced(plateInset, 6);
+        auto area = corePlate.withTrimmedTop(plateHeader).reduced(plateInset, 8);
         Knob* core[] { &pitch, &shift, &tilt, &harmonics, &tonal, &spread, &mix, &trim };
         const int cell = area.getWidth() / 8;
         for (int i = 0; i < 8; ++i)
-            layoutKnob(*core[i], (i == 7 ? area : area.removeFromLeft(cell)).reduced(10, 0));
+            layoutKnob(*core[i], (i == 7 ? area : area.removeFromLeft(cell)).reduced(12, 0));
     }
 
     textureHeader.setButtonText(textureExpanded ? "TEXTURE" : "TEXTURE +");
     {
         auto header = texturePlate.withHeight(plateHeader).reduced(plateInset, 0);
-        header.removeFromLeft(18);
-        textureHeader.setBounds(header.removeFromLeft(104).reduced(0, 3));
-        feedbackBypass.setBounds(header.removeFromLeft(116).reduced(4, 4));
-        modBypass.setBounds(header.removeFromLeft(102).reduced(4, 4));
-        cloudBypass.setBounds(header.removeFromLeft(110).reduced(4, 4));
+        header.removeFromLeft(20);
+        textureHeader.setBounds(header.removeFromLeft(118).reduced(0, 4));
+        feedbackBypass.setBounds(header.removeFromLeft(128).reduced(4, 5));
+        modBypass.setBounds(header.removeFromLeft(114).reduced(4, 5));
+        cloudBypass.setBounds(header.removeFromLeft(122).reduced(4, 5));
 
         Knob* textureKnobs[] { &feedback, &feedbackHighpass, &modDepth, &modRate, &modLow, &modHigh, &cloudMix };
         for (auto* knob : textureKnobs)
@@ -791,26 +791,26 @@ void StretchItEditor::layoutControls()
 
         if (textureExpanded)
         {
-            auto row = texturePlate.withTrimmedTop(plateHeader).reduced(plateInset, 6);
+            auto row = texturePlate.withTrimmedTop(plateHeader).reduced(plateInset, 8);
             const int cell = row.getWidth() / 8;
-            layoutKnob(feedback, row.removeFromLeft(cell).reduced(10, 0));
-            layoutKnob(feedbackHighpass, row.removeFromLeft(cell).reduced(10, 0));
-            modShape.setBounds(row.removeFromLeft(cell).reduced(12, 20));
-            layoutKnob(modDepth, row.removeFromLeft(cell).reduced(10, 0));
-            layoutKnob(modRate, row.removeFromLeft(cell).reduced(10, 0));
-            layoutKnob(modLow, row.removeFromLeft(cell).reduced(10, 0));
-            layoutKnob(modHigh, row.removeFromLeft(cell).reduced(10, 0));
-            layoutKnob(cloudMix, row.reduced(10, 0));
+            layoutKnob(feedback, row.removeFromLeft(cell).reduced(12, 0));
+            layoutKnob(feedbackHighpass, row.removeFromLeft(cell).reduced(12, 0));
+            modShape.setBounds(row.removeFromLeft(cell).reduced(14, 24));
+            layoutKnob(modDepth, row.removeFromLeft(cell).reduced(12, 0));
+            layoutKnob(modRate, row.removeFromLeft(cell).reduced(12, 0));
+            layoutKnob(modLow, row.removeFromLeft(cell).reduced(12, 0));
+            layoutKnob(modHigh, row.removeFromLeft(cell).reduced(12, 0));
+            layoutKnob(cloudMix, row.reduced(12, 0));
         }
     }
 
     filterHeader.setButtonText(filterExpanded ? "FILTER" : "FILTER +");
     {
         auto header = filterPlate.withHeight(plateHeader).reduced(plateInset, 0);
-        header.removeFromLeft(18);
-        filterHeader.setBounds(header.removeFromLeft(92).reduced(0, 3));
-        gateBypass.setBounds(header.removeFromLeft(108).reduced(4, 4));
-        peaksBypass.setBounds(header.removeFromLeft(112).reduced(4, 4));
+        header.removeFromLeft(20);
+        filterHeader.setBounds(header.removeFromLeft(104).reduced(0, 4));
+        gateBypass.setBounds(header.removeFromLeft(120).reduced(4, 5));
+        peaksBypass.setBounds(header.removeFromLeft(124).reduced(4, 5));
 
         Knob* filterKnobs[] { &gateThreshold, &gateRatio, &gateAttack, &gateRelease, &peaksModRate };
         for (auto* knob : filterKnobs)
@@ -833,36 +833,36 @@ void StretchItEditor::layoutControls()
 
         if (filterExpanded)
         {
-            auto body = filterPlate.withTrimmedTop(plateHeader).reduced(plateInset, 6);
+            auto body = filterPlate.withTrimmedTop(plateHeader).reduced(plateInset, 8);
 
             auto row = body.removeFromTop(rowHeight);
             const int gateCell = row.getWidth() / 6;
-            layoutKnob(gateThreshold, row.removeFromLeft(gateCell).reduced(10, 0));
-            layoutKnob(gateRatio, row.removeFromLeft(gateCell).reduced(10, 0));
-            layoutKnob(gateAttack, row.removeFromLeft(gateCell).reduced(10, 0));
-            layoutKnob(gateRelease, row.removeFromLeft(gateCell).reduced(10, 0));
-            peakCount.setBounds(row.removeFromLeft(gateCell).reduced(14, 20));
-            layoutKnob(peaksModRate, row.reduced(10, 0));
+            layoutKnob(gateThreshold, row.removeFromLeft(gateCell).reduced(12, 0));
+            layoutKnob(gateRatio, row.removeFromLeft(gateCell).reduced(12, 0));
+            layoutKnob(gateAttack, row.removeFromLeft(gateCell).reduced(12, 0));
+            layoutKnob(gateRelease, row.removeFromLeft(gateCell).reduced(12, 0));
+            peakCount.setBounds(row.removeFromLeft(gateCell).reduced(16, 24));
+            layoutKnob(peaksModRate, row.reduced(12, 0));
 
-            body.removeFromTop(4);
+            body.removeFromTop(6);
             row = body.removeFromTop(rowHeight);
             const int peakCell = row.getWidth() / 8;
-            layoutKnob(peakHz[0], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakQ[0], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakGain[0], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakMod[0], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakHz[1], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakQ[1], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakGain[1], row.removeFromLeft(peakCell).reduced(8, 0));
-            layoutKnob(peakMod[1], row.reduced(8, 0));
+            layoutKnob(peakHz[0], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakQ[0], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakGain[0], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakMod[0], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakHz[1], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakQ[1], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakGain[1], row.removeFromLeft(peakCell).reduced(10, 0));
+            layoutKnob(peakMod[1], row.reduced(10, 0));
 
-            body.removeFromTop(4);
+            body.removeFromTop(6);
             row = body.removeFromTop(rowHeight);
             const int peak2Cell = row.getWidth() / 8;
-            layoutKnob(peakHz[2], row.removeFromLeft(peak2Cell).reduced(8, 0));
-            layoutKnob(peakQ[2], row.removeFromLeft(peak2Cell).reduced(8, 0));
-            layoutKnob(peakGain[2], row.removeFromLeft(peak2Cell).reduced(8, 0));
-            layoutKnob(peakMod[2], row.removeFromLeft(peak2Cell).reduced(8, 0));
+            layoutKnob(peakHz[2], row.removeFromLeft(peak2Cell).reduced(10, 0));
+            layoutKnob(peakQ[2], row.removeFromLeft(peak2Cell).reduced(10, 0));
+            layoutKnob(peakGain[2], row.removeFromLeft(peak2Cell).reduced(10, 0));
+            layoutKnob(peakMod[2], row.removeFromLeft(peak2Cell).reduced(10, 0));
         }
     }
 }
